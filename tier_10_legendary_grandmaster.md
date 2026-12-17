@@ -1,123 +1,132 @@
 # Tier 10: Legendary Grandmaster (CF Rating 3000+)
 
-> **Goal**: The absolute apex. Problems at this level require novel algorithmic ideas, research-level math, extreme constant-factor optimization, and synthesizing 3+ advanced techniques in a single solution.
+> **Goal**: General matching, matroids, dynamic forests (ETT / DSU rollback), Palindromic Trees, randomized algorithms & implicit treaps, subset sum convolution, and specialized multi-dimensional data structures.
 
-This is the pinnacle of competitive programming. At this tier you engage with research-level algorithms, advanced combinatorics, cutting-edge DP techniques, and olympiad-level problem solving strategies. These topics appear in the hardest problems of Codeforces Div. 1, IOI, and ICPC World Finals. Mastery here requires not just knowing algorithms but inventing new approaches.
+Problems at this level synthesize three or more deep techniques in one solution, demand tight constant-factor engineering, or draw on research-level combinatorics, matroid intersection, general matching, dynamic trees, and fast set transforms.
+
+> **Note (Tiers 6–10, `2100+`):** Problems from Master onward go beyond what I can personally verify from my own level (see the README disclaimer; links and formatting are still checked automatically). I'd guess people aiming here get more out of live contests and editorial upsolving than problem sheets, though I can't say for sure since I'm far from that level. Treat this mostly as a topic index if there's something specific you want to practice.
 
 ---
 
 ## 10.1 Advanced Flow & Matroid Theory [P1]
 
-**Topics**: General matching (Edmonds' blossom algorithm), matroid intersection, Gomory-Hu trees (all-pairs min-cut), min-cut applications, project selection.
+**Topics**: General graph matching (Edmonds' blossom algorithm), directed MST (Chu-Liu/Edmonds), linear/graphic matroid intersection, flow-DP dualities.
 
 **Patterns**:
-- **General matching** (non-bipartite): Edmonds' blossom algorithm. O(V^3). Rarely implemented from scratch — use library.
-- **Gomory-Hu tree**: A weighted tree on V vertices such that the min-cut between any pair (u,v) equals the min edge on the path u→v in this tree. Built with V-1 max-flow calls.
-- **Matroid intersection**: Finding common independent set in two matroids. Used for problems that combine two types of "independence" constraints.
+- Model non-bipartite pairings with blossom contraction or cast exchange constraints into matroid intersection.
+
+**Classical Questions**: General graph matching, directed MST, matroid intersection, advanced cut/flow duals.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [General Matching](https://judge.yosupo.jp/problem/general_matching) | Library Checker | Blossom |
-| 2 | [Gomory-Hu Tree](https://judge.yosupo.jp/problem/gomory_hu_tree) | Library Checker | Template |
-| 3 | [Project Selection](https://codeforces.com/problemset/problem/311/E) | CF 311E | Min-cut |
-| 4 | [Minimum Weight Closure](https://codeforces.com/problemset/problem/1082/G) | CF 1082G | Flow + closure |
-| 5 | [Matroid Intersection](https://judge.yosupo.jp/problem/matroid_intersection) | Library Checker | Template |
-| 6 | [Stable Marriage (Gale-Shapley)](https://www.spoj.com/problems/STABLEMP/) | SPOJ | Stable matching |
+| 1 | ★ [Matching on General Graph](https://judge.yosupo.jp/problem/general_matching) | Library Checker | General non-bipartite matching |
+| 2 | ★ [Directed MST](https://judge.yosupo.jp/problem/directedmst) | Library Checker | Minimum directed spanning arborescence |
+| 3 | [Intersection of $\mathbb{F}_2$ vector spaces](https://judge.yosupo.jp/problem/intersection_of_f2_vector_spaces) | Library Checker | Linear vector space intersection |
+| 4 | [Stable Marriage](https://www.spoj.com/problems/STABLEMP/) | SPOJ STABLEMP | Stable bipartite pairing |
+| 5 | [Button Lock](https://codeforces.com/problemset/problem/1510/B) | CF 1510B | Minimum state-mask cover sequence |
+| 6 | [Goods transportation](https://codeforces.com/problemset/problem/724/E) | CF 724E | Dense directed-capacity graph flow |
+| 7 | ★ [New Year and Social Network](https://codeforces.com/problemset/problem/1284/F) | CF 1284F | Spanning tree pair bijection |
 
 ---
 
-## 10.2 Top Trees & Euler Tour Trees [P2]
+## 10.2 Dynamic Trees, ETT & Offline Dynamic Connectivity [P2]
 
-**Topics**: Top Trees for aggregation over dynamic forests (more powerful than LCT for subtree queries), Euler Tour Trees (ETT) via balanced BSTs for dynamic forest connectivity and subtree aggregates.
+**Topics**: Euler Tour Trees (ETT), dynamic subtree aggregates, DSU with rollback + Segment Tree over query timelines.
 
 **Patterns**:
-- **ETT**: Represent a tree as its Euler tour sequence in a balanced BST (splay/treap). Inserting/deleting edges = sequence manipulations.
-- **Top Trees**: Cluster-based tree decomposition supporting arbitrary path/subtree queries with lazy propagation on the cluster structure.
+- Represent edge lifespans cleanly on a segment tree over time and DFS with rollback DSU when deletions happen offline.
+
+**Classical Questions**: Dynamic subtree add/sum, dynamic graph components, rollback DSU on trees/queries.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | [Dynamic Tree Subtree Sum](https://judge.yosupo.jp/problem/dynamic_tree_subtree_add_subtree_sum) | Library Checker | ETT/Top Tree |
-| 2 | [Dynamic Tree Edge Set Path Composite](https://judge.yosupo.jp/problem/dynamic_tree_edge_set_path_composite) | Library Checker | ETT |
-| 3 | [DYNACON1](https://www.spoj.com/problems/DYNACON1/) | SPOJ | Dynamic connectivity |
-| 4 | [Dynamic Connectivity](https://cses.fi/problemset/task/2133) | CSES 2133 | Offline DSU / LCT |
-| 5 | [Offline Dynamic Connectivity](https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum) | Library Checker | ETT |
+| 1 | ★ [Dynamic Tree Subtree Add Subtree Sum](https://judge.yosupo.jp/problem/dynamic_tree_subtree_add_subtree_sum) | Library Checker | Dynamic link/cut subtree aggregates |
+| 2 | [Dynamic Graph Vertex Add Component Sum](https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum) | Library Checker | Dynamic edge updates + component sum |
+| 3 | ★ [Dynamic Connectivity](https://cses.fi/problemset/task/2133) | CSES 2133 | Dynamic edge add/remove components |
+| 4 | [Unique Occurrences](https://codeforces.com/problemset/problem/1681/F) | CF 1681F | Unique edge-color path counting |
+| 5 | [Extending Set of Points](https://codeforces.com/problemset/problem/1140/F) | CF 1140F | Dynamic 2D grid closure |
 
 ---
 
 ## 10.3 Palindromic Tree (Eertree) [P2]
 
-**Topics**: A tree of palindromic substrings. Each node represents a distinct palindromic substring. Built online in O(N).
+**Topics**: Online `O(N)` Eertree construction, failure/suffix links, `O(N log N)` palindrome-partition DP via series links.
 
 **Patterns**:
-- Two roots: one for odd-length palindromes, one for even-length.
-- Each node has a suffix link (longest proper palindromic suffix).
-- Total distinct palindromic substrings ≤ N+2.
-- Useful for counting palindromic substrings, finding the longest palindromic substring ending at each position.
+- Group periodic suffix palindromes cleanly via series links so palindrome factorization runs in `O(N log N)`.
+
+**Classical Questions**: Eertree construction, palindrome enumeration, minimum palindrome partitioning.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Eertree / Palindromic Tree](https://judge.yosupo.jp/problem/eertree) | Library Checker | Template |
-| 2 | [Palindromic Characteristics](https://codeforces.com/problemset/problem/906/E) | CF 906E | Eertree |
-| 3 | [Palindrome Pairs](https://leetcode.com/problems/palindrome-pairs/) | LC 336 | Eertree / hashing |
-| 4 | [Palindromes (CF)](https://codeforces.com/problemset/problem/835/D) | CF 835D | Eertree |
-| 5 | [A Lot of Palindromes](https://codeforces.com/problemset/problem/245/H) | CF 245H | Eertree / manacher |
+| 1 | ★ [Eertree](https://judge.yosupo.jp/problem/eertree) | Library Checker | Online palindromic tree template |
+| 2 | [Enumerate Palindromes](https://judge.yosupo.jp/problem/enumerate_palindromes) | Library Checker | All maximal palindrome lengths |
+| 3 | [Palindrome Pairs](https://leetcode.com/problems/palindrome-pairs/) | LC 336 | Cross-word palindrome pairs |
+| 4 | [Palindrome Partition](https://codeforces.com/problemset/problem/932/G) | CF 932G | Even palindrome pairing partitions |
+| 5 | [Palisection](https://codeforces.com/problemset/problem/17/E) | CF 17E | Intersecting palindrome subsegment pairs |
+| 6 | ★ [Reverses](https://codeforces.com/problemset/problem/906/E) | CF 906E | Minimum disjoint reversal alignment |
 
 ---
 
-## 10.4 Randomized Algorithms & Hashing Tricks [P3]
+## 10.4 Randomized Algorithms & Implicit Treaps [P3]
 
-**Topics**: Randomized hashing for collision avoidance, treaps, random sampling, probabilistic arguments in solutions, birthday paradox applications, anti-hash tests.
+**Topics**: Implicit Treaps (split/merge + lazy reversal), high-probability random sampling, randomized multi-trial hashing.
 
 **Patterns**:
-- **Treap**: Randomized BST. Expected O(log N) operations. Easy to implement split/merge.
-- Use random bases for polynomial hashing to avoid anti-hash tests.
-- Random sampling: if > 50% of elements satisfy a property, random sampling finds one in O(1) expected tries.
+- When a valid solution covers a constant fraction of elements, ~50–60 random trials amplify success probability near certainty.
+
+**Classical Questions**: Implicit treap sequence ops, majority/factor random sampling, randomized hash checks.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | [Treap](https://judge.yosupo.jp/problem/dynamic_sequence_range_affine_range_sum) | Library Checker | Implicit treap |
-| 2 | [Insertion Sort](https://codeforces.com/problemset/problem/1045/G) | CF 1045G | Treap |
-| 3 | [Array with Random Operations](https://codeforces.com/problemset/problem/1523/E) | CF 1523E | Randomized |
-| 4 | [Test Generation](https://codeforces.com/problemset/problem/1523/D) | CF 1523D | Probability |
-| 5 | [Implicit Key Treap](https://codeforces.com/edu/course/2/lesson/2) | CF EDU | Treap tutorial |
+| 1 | ★ [Dynamic Sequence Range Affine Range Sum](https://judge.yosupo.jp/problem/dynamic_sequence_range_affine_range_sum) | Library Checker | Dynamic sequence reversal & affine |
+| 2 | [Cut and Paste](https://cses.fi/problemset/task/2072) | CSES 2072 | Substring cut-and-append operations |
+| 3 | [Reversals and Sums](https://cses.fi/problemset/task/2074) | CSES 2074 | Subarray reversal + range sum |
+| 4 | [Love-Hate](https://codeforces.com/problemset/problem/1523/D) | CF 1523D | Maximum majority-liked subset |
+| 5 | [Crypto Lights](https://codeforces.com/problemset/problem/1523/E) | CF 1523E | Expected termination steps |
+| 6 | [Kuroni and the Punishment](https://codeforces.com/problemset/problem/1305/F) | CF 1305F | Minimum ops for non-unit GCD |
+| 7 | ★ [Kazaee](https://codeforces.com/problemset/problem/1746/F) | CF 1746F | Range all-frequency divisibility queries |
 
 ---
 
 ## 10.5 Subset Sum Convolution & Advanced Transforms [P3]
 
-**Topics**: Subset sum convolution (combining SOS with inclusion-exclusion), Mobius inversion on subsets, OR/AND convolution, advanced NTT applications.
+**Topics**: Fast Walsh-Hadamard Transform (FWHT), ranked zeta/Möbius transform for subset convolution (`O(N^2 2^N)`), FPS square root and composition.
 
 **Patterns**:
-- **Subset sum convolution**: h(S) = Σ_{T⊆S} f(T) · g(S\T). Computed in O(2^N · N^2) via "ranked" zeta/Mobius transform.
-- OR convolution: h(S) = Σ_{A|B=S} f(A) · g(B). Computed via superset zeta transform + pointwise product + Mobius inversion.
+- Include popcount rank as an extra dimension to isolate disjoint-subset products in subset convolution.
+
+**Classical Questions**: Subset convolution, bitwise AND/XOR convolution, FPS square root & composition.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Subset Sum Convolution](https://judge.yosupo.jp/problem/subset_convolution) | Library Checker | Template |
-| 2 | [Bitwise AND Convolution](https://judge.yosupo.jp/problem/bitwise_and_convolution) | Library Checker | Template |
-| 3 | [Bitwise OR Convolution](https://judge.yosupo.jp/problem/bitwise_or_convolution) | Library Checker | Template |
-| 4 | [Square Root of FPS](https://judge.yosupo.jp/problem/sqrt_of_formal_power_series) | Library Checker | FPS |
-| 5 | [Composition of FPS](https://judge.yosupo.jp/problem/composition_of_formal_power_series) | Library Checker | FPS |
-| 6 | [XOR Convolution](https://judge.yosupo.jp/problem/bitwise_xor_convolution) | Library Checker | Walsh-Hadamard |
+| 1 | ★ [Subset Convolution](https://judge.yosupo.jp/problem/subset_convolution) | Library Checker | Disjoint subset convolution |
+| 2 | [Bitwise And Convolution](https://judge.yosupo.jp/problem/bitwise_and_convolution) | Library Checker | Pointwise bitwise AND transform |
+| 3 | ★ [Bitwise Xor Convolution](https://judge.yosupo.jp/problem/bitwise_xor_convolution) | Library Checker | Bitwise XOR convolution benchmark |
+| 4 | [Sum the Fibonacci](https://codeforces.com/problemset/problem/914/G) | CF 914G | Multi-bitwise tuple convolution |
+| 5 | [Sqrt of Formal Power Series](https://judge.yosupo.jp/problem/sqrt_of_formal_power_series) | Library Checker | FPS modular square root |
+| 6 | [Composition of Formal Power Series](https://judge.yosupo.jp/problem/composition_of_formal_power_series) | Library Checker | FPS functional composition |
 
 ---
 
 ## 10.6 Miscellaneous Advanced & Research-Level [P4]
 
-**Topics**: Fractional cascading, wavelet tree, persistent arrays, succinct data structures, multi-dimensional range trees, kinetic data structures, offline-to-online reductions.
+**Topics**: Wavelet trees, offline 2D rectangle sums, persistent DSU, sqrt heavy-light frequency splits, shrinking binary search pruning.
 
 **Patterns**:
-- **Wavelet tree**: Answers rank/select/quantile queries on sequences in O(log σ) where σ = alphabet size. Supports range k-th smallest, range frequency, etc.
-- **Fractional cascading**: Speed up binary searches across multiple sorted lists from O(K log N) to O(K + log N).
+- Balance heavy (`>= √N`) and light (`< √N`) frequency cases cleanly whenever a single algorithm fails both regimes.
+
+**Classical Questions**: Wavelet tree queries, offline 2D rectangle sum, persistent DSU, research-grade tree/range tricks.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | [Range Kth Smallest](https://judge.yosupo.jp/problem/range_kth_smallest) | Library Checker | Wavelet tree |
-| 2 | [Rectangle Sum](https://judge.yosupo.jp/problem/rectangle_sum) | Library Checker | 2D range tree |
-| 3 | [Persistent Array](https://judge.yosupo.jp/problem/persistent_unionfind) | Library Checker | Persistent |
-| 4 | [Range Frequency](https://judge.yosupo.jp/problem/static_range_frequency) | Library Checker | Wavelet tree |
-| 5 | [Offline LCA](https://judge.yosupo.jp/problem/lca) | Library Checker | Tarjan offline |
-| 6 | [Dynamic Minimum Spanning Forest](https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum) | Library Checker | Advanced |
+| 1 | [Static Range Frequency](https://judge.yosupo.jp/problem/static_range_frequency) | Library Checker | Static range frequency queries |
+| 2 | [Rectangle Sum](https://judge.yosupo.jp/problem/rectangle_sum) | Library Checker | Weighted 2D point sum queries |
+| 3 | [Persistent Unionfind](https://judge.yosupo.jp/problem/persistent_unionfind) | Library Checker | Versioned connectivity queries |
+| 4 | [Point Set Range Sort Range Composite](https://judge.yosupo.jp/problem/point_set_range_sort_range_composite) | Library Checker | Dynamic range sort & composite |
+| 5 | ★ [You Are Given a Tree](https://codeforces.com/problemset/problem/1039/D) | CF 1039D | Path packing for every K |
+| 6 | [Frequency Problem (Hard Version)](https://codeforces.com/problemset/problem/1446/D2) | CF 1446D2 | Longest non-unique mode subarray |
+| 7 | ★ [Souvenirs](https://codeforces.com/problemset/problem/765/F) | CF 765F | Minimum range pair difference |
 
 ---
 
@@ -126,10 +135,10 @@ This is the pinnacle of competitive programming. At this tier you engage with re
 | Priority | Topics Covered |
 |----------|---------------|
 | [P1] | Advanced Flow, Matroid Theory, General Matching |
-| [P2] | Top Trees, Euler Tour Trees, Palindromic Tree |
-| [P3] | Randomized Algorithms, Subset Sum Convolution |
-| [P4] | Wavelet Trees, Fractional Cascading, Research-Level |
+| [P2] | Dynamic Trees / ETT / Rollback DSU, Palindromic Tree (Eertree) |
+| [P3] | Randomized Algorithms & Treaps, Subset Sum Convolution & FWHT |
+| [P4] | Wavelet Trees, Persistent DSU, Research-Level Optimizations |
 
-**Total problems in Tier 10: ~55**
+**Total problems in Tier 10: 38**
 
-> [Checkpoint] **Checkpoint**: You are among the best competitive programmers in the world. You can solve nearly any problem given enough time and can invent new techniques when needed.
+> [Checkpoint] **Checkpoint**: Legendary Grandmaster (`3000+`) topic index.

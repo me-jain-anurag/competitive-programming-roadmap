@@ -1,273 +1,258 @@
 # Tier 5: Candidate Master (CF Rating 1900 – 2099)
 
-> **Goal**: Combine data structures with DP. Master segment trees, BIT, bitmask DP, digit DP, and tree algorithms. Solve Div.1 B problems.
+> **Goal**: Combine range data structures with dynamic programming and tree algorithms. Master Segment Trees, Fenwick Trees (BIT), Bitmask DP, Tree DP, Binary Lifting / LCA, Sparse Tables, Digit DP, Probability DP, Monotonic Deques, and PBDS.
 
-At this tier you push into advanced algorithmic territory. You master bitmask DP, interval DP, and tree DP — the three DP paradigms that appear in nearly every hard contest problem. You learn sparse tables for O(1) RMQ, number theory tools (modular inverse, combinatorics, CRT), and the two most important string algorithms (KMP and Z-function). By the end of Tier 5 you will consistently solve Div. 1 B and occasionally reach C.
+At this tier you build the core range-query and tree/bit DP machinery of competitive programming. You learn Segment Trees and Fenwick Trees for dynamic queries, Sparse Tables for `O(1)` static RMQ, Binary Lifting for `O(log N)` ancestor/LCA queries, and Policy-Based Data Structures for dynamic order statistics, alongside Bitmask DP, Tree DP, Digit DP, Expected Value DP, and Monotonic Deque optimization.
+
+> **Skip / Placement Check:** Already comfortable around 1950–2100? Take the [Tier 5 Self-Audit & Checkpoint Test](#tier-5-self-audit--checkpoint-test) at the bottom before deciding which sections to drill.
 
 ---
 
 ## 5.1 Segment Tree (Point Update, Range Query) [P1]
 
-**Topics**: Segment tree build, point update, range query (sum, min, max, GCD), iterative vs recursive implementation, coordinate compression with segment trees.
+**Topics**: Iterative/recursive segment tree, custom associative node merges, walking down the tree in `O(log N)`, coordinate compression.
 
 **Patterns**:
-- Build in O(N), query and update in O(log N).
-- Tree is stored in array of size 4N. Node `i` has children `2i` and `2i+1`.
-- Range query: split range into O(log N) segments of the tree.
-- Can answer any associative operation (sum, min, max, GCD, XOR, etc.).
+- Store associative aggregate structs in each node (e.g. `sum`, `pref`, `suff`, `ans`) whenever queries need cross-midpoint merging.
+- Walking directly down tree nodes avoids an extra binary search factor (`O(log N)` instead of `O(log^2 N)`).
 
-**Classical Questions**: Dynamic range sum/min queries, range GCD queries.
+**Classical Questions**: Dynamic range sum/min, prefix max queries, max subarray sum with updates, walking on tree.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Dynamic Range Sum Queries](https://cses.fi/problemset/task/1648) | CSES 1648 | SegTree template |
-| 2 | ★ [Dynamic Range Minimum Queries](https://cses.fi/problemset/task/1649) | CSES 1649 | SegTree min |
-| 3 | [Range Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-mutable/) | LC 307 | SegTree / BIT |
-| 4 | [Count of Smaller Numbers After Self](https://leetcode.com/problems/count-of-smaller-numbers-after-self/) | LC 315 | SegTree / BIT |
-| 5 | [Hotel Queries](https://cses.fi/problemset/task/1143) | CSES 1143 | SegTree + walk |
-| 6 | [List Removals](https://cses.fi/problemset/task/1749) | CSES 1749 | SegTree order statistics |
-| 7 | [Salary Queries](https://cses.fi/problemset/task/1144) | CSES 1144 | SegTree + compression |
-| 8 | [Range XOR Queries](https://cses.fi/problemset/task/1650) | CSES 1650 | Prefix XOR / SegTree |
-| 9 | [Pizzeria Queries](https://cses.fi/problemset/task/2206) | CSES 2206 | SegTree |
-| 10 | [GSS1 - Max Sum](https://www.spoj.com/problems/GSS1/) | SPOJ GSS1 | SegTree max subarray |
-| 11 | [GSS3 - Max Sum with Updates](https://www.spoj.com/problems/GSS3/) | SPOJ GSS3 | SegTree + update |
-| 12 | [My Calendar I](https://leetcode.com/problems/my-calendar-i/) | LC 729 | SegTree / balanced BST |
+| 1 | ★ [Segment Tree](https://atcoder.jp/contests/practice2/tasks/practice2_j) | AtCoder ACL-J | Range max + index search |
+| 2 | ★ [Dynamic Range Sum Queries](https://cses.fi/problemset/task/1648) | CSES 1648 | Point update + range sum |
+| 3 | ★ [Dynamic Range Minimum Queries](https://cses.fi/problemset/task/1649) | CSES 1649 | Point update + range minimum |
+| 4 | [Range Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-mutable/) | LC 307 | Mutable range sum warmup |
+| 5 | [My Calendar I](https://leetcode.com/problems/my-calendar-i/) | LC 729 | Ordered interval booking |
+| 6 | ★ [Hotel Queries](https://cses.fi/problemset/task/1143) | CSES 1143 | First element above threshold |
+| 7 | [List Removals](https://cses.fi/problemset/task/1749) | CSES 1749 | Dynamic K-th remaining element |
+| 8 | [Salary Queries](https://cses.fi/problemset/task/1144) | CSES 1144 | Large-value frequency range counts |
+| 9 | ★ [Prefix Sum Queries](https://cses.fi/problemset/task/2166) | CSES 2166 | Dynamic maximum prefix sum |
+| 10 | [Pizzeria Queries](https://cses.fi/problemset/task/2206) | CSES 2206 | Two-direction distance queries |
+| 11 | [Subarray Sum Queries](https://cses.fi/problemset/task/1190) | CSES 1190 | Dynamic max subarray sum |
+| 12 | [GSS3 - Max Sum with Updates](https://www.spoj.com/problems/GSS3/) | SPOJ GSS3 | Subarray range maximum queries |
+| 13 | [Sereja and Brackets](https://codeforces.com/problemset/problem/380/C) | CF 380C | Range balanced bracket length |
+| 14 | [Flowers](https://atcoder.jp/contests/dp/tasks/dp_q) | AtCoder DP-Q | Weighted increasing subsequence |
 
 ---
 
 ## 5.2 Binary Indexed Tree (Fenwick Tree) [P1]
 
-**Topics**: BIT for prefix sums with point updates, 2D BIT, order statistics with BIT, difference array + BIT for range update point query.
+**Topics**: Point-update prefix-sum BIT, difference-array range update, offline coordinate sweep + BIT, coordinate compression.
 
 **Patterns**:
-- BIT is simpler and faster than segment trees for prefix-sum-like operations.
-- `update(i, delta)`: add delta at index i. `query(i)`: prefix sum up to index i. Both O(log N).
-- Range sum `[l, r] = query(r) - query(l-1)`.
-- For "count of elements ≤ x" type queries, use BIT over value domain.
+- Fenwick Trees have half the constant factor and code size of Segment Trees for invertible associative queries (`+`, `^`).
+- Offline 2D/order problems often sweep one sorted dimension while querying compressed second coordinates in a BIT.
 
-**Classical Questions**: Dynamic prefix sums, counting inversions with BIT.
+**Classical Questions**: Dynamic prefix sums, offline inversion counting, LIS counting, coordinate-swept triple counts.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Dynamic Range Sum](https://cses.fi/problemset/task/1648) | CSES 1648 | BIT or SegTree |
-| 2 | [Inversion Count (BIT)](https://www.spoj.com/problems/INVCNT/) | SPOJ | BIT approach |
-| 3 | [Josephus Queries](https://cses.fi/problemset/task/2162) | CSES 2162 | BIT / simulation |
-| 4 | [Nested Ranges Count](https://cses.fi/problemset/task/2169) | CSES 2169 | BIT + sort |
-| 5 | [Nested Ranges Check](https://cses.fi/problemset/task/2168) | CSES 2168 | BIT + sort |
-| 6 | [Count Good Triplets in Array](https://leetcode.com/problems/count-good-triplets-in-an-array/) | LC 2179 | BIT |
-| 7 | [Reverse Pairs](https://leetcode.com/problems/reverse-pairs/) | LC 493 | BIT / merge sort |
-| 8 | [UPDATEIT](https://www.spoj.com/problems/UPDATEIT/) | SPOJ | Range update + point query |
-| 9 | [Flight Routes Check](https://cses.fi/problemset/task/1682) | CSES 1682 | SCC Reachability intro |
-| 10 | ★ [Planets and Kingdoms](https://cses.fi/problemset/task/1683) | CSES 1683 | Extracting SCC components |
+| 1 | ★ [Fenwick Tree](https://atcoder.jp/contests/practice2/tasks/practice2_b) | AtCoder ACL-B | Standard BIT template |
+| 2 | [Point Add Range Sum](https://judge.yosupo.jp/problem/point_add_range_sum) | Library Checker | Point update + range sum check |
+| 3 | [UPDATEIT - Update the array !](https://www.spoj.com/problems/UPDATEIT/) | SPOJ UPDATEIT | Offline range add + point query |
+| 4 | ★ [Increasing Subsequence II](https://cses.fi/problemset/task/1748) | CSES 1748 | Count all increasing subsequences |
+| 5 | ★ [Nested Ranges Check](https://cses.fi/problemset/task/2168) | CSES 2168 | Interval containment check |
+| 6 | [Count of Smaller Numbers After Self](https://leetcode.com/problems/count-of-smaller-numbers-after-self/) | LC 315 | Suffix smaller counts |
+| 7 | [Count Good Triplets in an Array](https://leetcode.com/problems/count-good-triplets-in-an-array/) | LC 2179 | Order-preserving triplet count |
+| 8 | [Reverse Pairs](https://leetcode.com/problems/reverse-pairs/) | LC 493 | Weighted comparison inversions |
+| 9 | ★ [Enemy is weak](https://codeforces.com/problemset/problem/61/E) | CF 61E | Decreasing length-3 subsequences |
+| 10 | [Moving Points](https://codeforces.com/problemset/problem/1311/F) | CF 1311F | Minimum distance of moving pairs |
 
 ---
 
 ## 5.3 Bitmask DP [P1]
 
-**Topics**: DP where state includes a bitmask representing a subset of N ≤ 20 elements. TSP, assignment problems, Hamiltonian paths.
+**Topics**: Subset state DP (`N <= 20`), Hamiltonian paths, assignment problems, `O(3^N)` submask transitions.
 
 **Patterns**:
-- State: `dp[mask]` or `dp[mask][last]` where `mask` indicates which elements are used.
-- Transition: try adding each unused element. `dp[mask | (1<<j)][j] = dp[mask][i] + cost(i,j)`.
-- Total states: O(2^N · N). Works for N ≤ 20 (2^20 ≈ 10^6).
+- Represent chosen subsets cleanly via integer masks when `N <= 20`.
+- Enumerating submasks over all masks runs in `O(3^N)` total iterations rather than `O(4^N)`.
 
-**Classical Questions**: TSP, minimum cost assignment, Hamiltonian path counting.
+**Classical Questions**: TSP, assignment counting, elevator rides optimization, subset partitioning.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Hamiltonian Flights](https://cses.fi/problemset/task/1690) | CSES 1690 | Bitmask DP |
-| 2 | ★ [Elevator Rides](https://cses.fi/problemset/task/1653) | CSES 1653 | Bitmask DP |
-| 3 | [Shortest Hamilton Walk](https://codeforces.com/problemset/problem/580/D) | CF 580D | Bitmask DP |
-| 4 | [Shortest Superstring](https://leetcode.com/problems/find-the-shortest-superstring/) | LC 943 | TSP variant |
-| 5 | [Partition to K Equal Sum Subsets](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/) | LC 698 | Bitmask DP |
-| 6 | [Maximum Students in Exam](https://leetcode.com/problems/maximum-students-taking-exam/) | LC 1349 | Bitmask DP |
-| 7 | [Minimum XOR Sum of Two Arrays](https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/) | LC 1879 | Assignment |
-| 8 | [Can I Win](https://leetcode.com/problems/can-i-win/) | LC 464 | Bitmask game |
-| 9 | [Traveling Salesman](https://www.spoj.com/problems/TVAC/) | SPOJ | TSP |
-| 10 | [Matching](https://atcoder.jp/contests/dp/tasks/dp_o) | AtCoder DP-O | Assignment |
-| 11 | [Company Queries I](https://cses.fi/problemset/task/1687) | CSES 1687 | Pure k-th ancestor |
-| 12 | ★ [Company Queries II](https://cses.fi/problemset/task/1688) | CSES 1688 | Pure LCA |
-| 13 | [Distance Queries](https://cses.fi/problemset/task/1135) | CSES 1135 | LCA Path length math |
+| 1 | [Can I Win](https://leetcode.com/problems/can-i-win/) | LC 464 | Small subset game state DP |
+| 2 | [Partition to K Equal Sum Subsets](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/) | LC 698 | Equal-sum subset feasibility |
+| 3 | [Minimum XOR Sum of Two Arrays](https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/) | LC 1879 | Minimum-cost bijection |
+| 4 | [Maximum Students Taking Exam](https://leetcode.com/problems/maximum-students-taking-exam/) | LC 1349 | Row-by-row profile matching |
+| 5 | [Find the Shortest Superstring](https://leetcode.com/problems/find-the-shortest-superstring/) | LC 943 | Overlap path construction |
+| 6 | [Kefa and Dishes](https://codeforces.com/problemset/problem/580/D) | CF 580D | Sequential bonus maximization |
+| 7 | ★ [Matching](https://atcoder.jp/contests/dp/tasks/dp_o) | AtCoder DP-O | Bipartite perfect matching count |
+| 8 | ★ [Hamiltonian Flights](https://cses.fi/problemset/task/1690) | CSES 1690 | Directed Hamiltonian route count |
+| 9 | ★ [Elevator Rides](https://cses.fi/problemset/task/1653) | CSES 1653 | Capacity-bounded subset trips |
+| 10 | ★ [Grouping](https://atcoder.jp/contests/dp/tasks/dp_u) | AtCoder DP-U | Optimal subset partitioning |
+| 11 | [Little Pony and Harmony Chest](https://codeforces.com/problemset/problem/453/B) | CF 453B | Pairwise coprime replacement |
+| 12 | [Fish](https://codeforces.com/problemset/problem/16/E) | CF 16E | Survival probability over subsets |
 
 ---
 
 ## 5.4 Tree DP [P2]
 
-**Topics**: DP on trees (rooted), computing subtree properties, diameter, max independent set, matching on trees.
+**Topics**: Bottom-up tree DP, independent sets and matchings on trees, distance-constrained pairs, subtree-size knapsack (`O(N^2)` amortized).
 
 **Patterns**:
-- Root the tree at node 1. DFS from root, compute answers bottom-up.
-- `dp[v]` depends on `dp[child]` for all children of v.
-- Tree diameter: two BFS trick, or DP `dp[v] = max depth in subtree of v`, diameter = max over all v of `dp[left_child] + dp[right_child]`.
+- Combine child DP tables carefully in post-order; keep independent-set states explicit (`take` vs `skip`).
+- Tree knapsack summing sizes up to `min(K, sz[u])` runs in `O(NK)` total time.
 
-**Classical Questions**: Tree diameter, max weight independent set, tree matching.
+**Classical Questions**: Tree matching, independent set counting, distance-K vertex pairs, vertex coloring DP.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Tree Diameter](https://cses.fi/problemset/task/1131) | CSES 1131 | DFS/BFS |
-| 2 | ★ [Tree Matching](https://cses.fi/problemset/task/1130) | CSES 1130 | Tree DP |
-| 3 | [Subordinates](https://cses.fi/problemset/task/1674) | CSES 1674 | Subtree size |
-| 4 | [Binary Tree Maximum Path Sum](https://leetcode.com/problems/binary-tree-maximum-path-sum/) | LC 124 | Tree DP |
-| 5 | [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) | LC 543 | Tree DP |
-| 6 | [House Robber III](https://leetcode.com/problems/house-robber-iii/) | LC 337 | Tree DP |
-| 7 | [Sum of Distances in Tree](https://leetcode.com/problems/sum-of-distances-in-tree/) | LC 834 | Re-rooting intro |
-| 8 | [Tree Painting](https://usaco.org/index.php?page=viewproblem2&cpid=1193) | USACO Gold | Tree DP |
-| 9 | [Barn Painting](https://usaco.org/index.php?page=viewproblem2&cpid=766) | USACO Gold | Tree DP |
-| 10 | [Apple Tree](https://www.spoj.com/problems/PT07X/) | SPOJ PT07X | Max independent set |
-| 11 | ★ [Elevator Rides](https://cses.fi/problemset/task/1653) | CSES 1653 | Classic Bitmask TSP variant |
-| 12 | [Time is Mooney](https://usaco.org/index.php?page=viewproblem2&cpid=993) | USACO Gold | DP walking / states over graph |
+| 1 | [House Robber III](https://leetcode.com/problems/house-robber-iii/) | LC 337 | Binary tree take/skip DP |
+| 2 | [Binary Tree Maximum Path Sum](https://leetcode.com/problems/binary-tree-maximum-path-sum/) | LC 124 | Weighted binary tree path |
+| 3 | ★ [Tree Matching](https://cses.fi/problemset/task/1130) | CSES 1130 | Maximum edge matching on tree |
+| 4 | ★ [Independent Set](https://atcoder.jp/contests/dp/tasks/dp_p) | AtCoder DP-P | Valid tree coloring count |
+| 5 | [Vertex Cover](https://www.spoj.com/problems/PT07X/) | SPOJ PT07X | Minimum vertex cover |
+| 6 | ★ [Choosing Capital for Treeland](https://codeforces.com/problemset/problem/219/D) | CF 219D | Minimum directed edge reversals |
+| 7 | [Maximum White Subtree](https://codeforces.com/problemset/problem/1324/F) | CF 1324F | Maximum component imbalance per node |
+| 8 | ★ [Distance in Tree](https://codeforces.com/problemset/problem/161/D) | CF 161D | Exact-distance vertex pairs |
+| 9 | [Barn Painting](https://usaco.org/index.php?page=viewproblem2&cpid=766) | USACO Gold | Fixed-node 3-coloring count |
+| 10 | [Tree with Maximum Cost](https://codeforces.com/problemset/problem/1092/F) | CF 1092F | Root optimization with distances |
 
 ---
 
 ## 5.5 LCA & Binary Lifting [P2]
 
-**Topics**: Lowest Common Ancestor computation, binary lifting (sparse table on tree), ancestor queries, path queries decomposition.
+**Topics**: `O(N log N)` binary lifting table (`up[v][k]`), `k`-th ancestor queries, tree path distances, tree difference arrays, functional graph jumping.
 
 **Patterns**:
-- **Binary Lifting**: Precompute `up[v][k]` = 2^k-th ancestor of v. LCA in O(log N) per query after O(N log N) preprocessing.
-- To answer "distance between u and v on tree": `dist(u,v) = depth[u] + depth[v] - 2 * depth[LCA(u,v)]`.
-- Euler Tour + Sparse Table gives O(1) LCA queries after O(N log N) preprocessing.
+- Precomputing `2^k` jumps unifies `k`-th ancestor, LCA, and functional-graph `k`-step queries.
+- Offline path increments can be marked at endpoints + LCA + LCA's parent and accumulated via one DFS.
 
-**Classical Questions**: LCA queries, k-th ancestor queries, path queries.
+**Classical Questions**: `k`-th ancestor, LCA distance queries, path increments on trees, functional graph jumps.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Company Queries I](https://cses.fi/problemset/task/1687) | CSES 1687 | Binary lifting |
-| 2 | ★ [Company Queries II](https://cses.fi/problemset/task/1688) | CSES 1688 | LCA |
-| 3 | [Distance Queries](https://cses.fi/problemset/task/1135) | CSES 1135 | LCA + depth |
-| 4 | [Counting Paths](https://cses.fi/problemset/task/1136) | CSES 1136 | LCA + diff on tree |
-| 5 | [LCA of Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/) | LC 236 | DFS |
-| 6 | [Kth Ancestor of Tree Node](https://leetcode.com/problems/kth-ancestor-of-a-tree-node/) | LC 1483 | Binary lifting |
-| 7 | [LCA (SPOJ)](https://www.spoj.com/problems/LCA/) | SPOJ LCA | LCA queries |
-| 8 | [Milk Visits](https://usaco.org/index.php?page=viewproblem2&cpid=970) | USACO Gold | LCA |
-| 9 | [Planets Queries I](https://cses.fi/problemset/task/1750) | CSES 1750 | Binary lifting (functional graph) |
-| 10 | [Planets Queries II](https://cses.fi/problemset/task/1160) | CSES 1160 | Cycle + binary lifting |
-| 11 | [Snakes](https://usaco.org/index.php?page=viewproblem2&cpid=896) | USACO Gold | Interval limits DP |
+| 1 | [Kth Ancestor of a Tree Node](https://leetcode.com/problems/kth-ancestor-of-a-tree-node/) | LC 1483 | Ancestor lifting warmup |
+| 2 | ★ [Company Queries I](https://cses.fi/problemset/task/1687) | CSES 1687 | Exact ancestor jump queries |
+| 3 | ★ [Company Queries II](https://cses.fi/problemset/task/1688) | CSES 1688 | Classic LCA queries |
+| 4 | [Lowest Common Ancestor (Yosupo)](https://judge.yosupo.jp/problem/lca) | Library Checker | Template benchmark |
+| 5 | [Jump on Tree](https://judge.yosupo.jp/problem/jump_on_tree) | Library Checker | K-th vertex on path `u -> v` |
+| 6 | [LCA (SPOJ)](https://www.spoj.com/problems/LCA/) | SPOJ LCA | Multi-case tree LCA queries |
+| 7 | ★ [Distance Queries](https://cses.fi/problemset/task/1135) | CSES 1135 | Unweighted tree path lengths |
+| 8 | [Counting Paths](https://cses.fi/problemset/task/1136) | CSES 1136 | Offline path coverage counts |
+| 9 | [Milk Visits](https://usaco.org/index.php?page=viewproblem2&cpid=970) | USACO Gold | Path color presence queries |
+| 10 | [Planets Queries I](https://cses.fi/problemset/task/1750) | CSES 1750 | Fixed-step jump queries |
+| 11 | [Planets Queries II](https://cses.fi/problemset/task/1160) | CSES 1160 | Reachability distance queries |
 
 ---
 
 ## 5.6 Sparse Table & RMQ [P3]
 
-**Topics**: Sparse Table for O(1) range minimum/maximum queries (static), precomputation in O(N log N), idempotent operations.
+**Topics**: `O(1)` static RMQ via Sparse Table, idempotent operations (min, max, GCD, AND, OR), static GCD subarray queries.
 
 **Patterns**:
-- Works for idempotent operations (min, max, GCD, OR, AND) — where `f(a,a) = a`.
-- `st[i][j]` = answer for range starting at index i with length 2^j.
-- Query `[l,r]`: k = floor(log2(r-l+1)), answer = f(st[l][k], st[r-2^k+1][k]).
-- Does NOT work for sum (not idempotent). Use BIT/SegTree for sum.
+- Only use Sparse Table `O(1)` overlap queries for idempotent associative operations (`f(a, a) == a`).
+- Combine with monotonicity (distinct GCD prefixes take `<= log(max)` values) for fast range queries.
 
-**Classical Questions**: Range Minimum Query (static), range GCD.
+**Classical Questions**: Static range min/max, distinct subarray GCDs, synchronization bounds.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Static Range Min Queries](https://cses.fi/problemset/task/1647) | CSES 1647 | Sparse table |
-| 2 | [RMQSQ](https://www.spoj.com/problems/RMQSQ/) | SPOJ | RMQ classic |
-| 3 | [THRBL - Troublesome](https://www.spoj.com/problems/THRBL/) | SPOJ | Range max query |
-| 4 | [Maximum of Minimums of Array](https://leetcode.com/problems/minimum-of-maximum-of-minimum-of-maximum/) | LC | Sparse table app |
-| 5 | [Range XOR Queries](https://cses.fi/problemset/task/1650) | CSES 1650 | XOR is idempotent but note: typically BIT suffices |
-| 6 | [Static RMQ](https://judge.yosupo.jp/problem/staticrmq) | Library Checker | Template verification |
+| 1 | ★ [Static Range Minimum Queries](https://cses.fi/problemset/task/1647) | CSES 1647 | Foundational static RMQ |
+| 2 | [Static RMQ](https://judge.yosupo.jp/problem/staticrmq) | Library Checker | `O(1)` query verification |
+| 3 | [RMQSQ - Range Minimum Query](https://www.spoj.com/problems/RMQSQ/) | SPOJ RMQSQ | Classic RMQ benchmark |
+| 4 | [THRBL - Catapult that ball](https://www.spoj.com/problems/THRBL/) | SPOJ THRBL | Range max inequality check |
+| 5 | ★ [Array Stabilization (GCD version)](https://codeforces.com/problemset/problem/1547/F) | CF 1547F | Cyclic GCD convergence steps |
+| 6 | [CGCDSSQ](https://codeforces.com/problemset/problem/475/D) | CF 475D | Subarray GCD frequency queries |
 
 ---
 
 ## 5.7 Digit DP [P3]
 
-**Topics**: Counting numbers in range [L, R] satisfying some digit-based property. Tight/loose constraint, leading zeros handling.
+**Topics**: Positional digit DP with tight bounds, leading-zero states, modular/adjacency/parity digit constraints over `[L, R]`.
 
 **Patterns**:
-- State: `dp[position][tight][...extra state]`.
-  - `position`: current digit position being decided.
-  - `tight`: whether we're still bounded by the upper limit.
-  - Extra state: depends on problem (digit sum, last digit, count of some digit, etc.).
-- Count for [L, R] = count for [0, R] - count for [0, L-1].
+- Parameterize `dp[pos][tight][started][...state]` cleanly; handle `[L, R]` via prefix subtraction `solve(R) - solve(L - 1)` or two tight bounds simultaneously.
 
-**Classical Questions**: Count numbers ≤ N without digit 4, count numbers with digit sum = S.
+**Classical Questions**: Digit sum counts, adjacent-digit restrictions, bounded non-zero digits, periodic divisibility.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [LUCIFER - Lucifer Number](https://www.spoj.com/problems/LUCIFER/) | SPOJ | Digit DP intro |
-| 2 | [Counting Numbers](https://cses.fi/problemset/task/2220) | CSES 2220 | Digit DP |
-| 3 | [Numbers At Most N Given Digit Set](https://leetcode.com/problems/numbers-at-most-n-given-digit-set/) | LC 902 | Digit DP |
-| 4 | [Count Numbers with Unique Digits](https://leetcode.com/problems/count-numbers-with-unique-digits/) | LC 357 | Digit DP / math |
-| 5 | [Non-negative Integers without Consecutive Ones](https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/) | LC 600 | Digit DP |
-| 6 | [RAONE](https://www.spoj.com/problems/RAONE/) | SPOJ | Digit DP |
-| 7 | [Digit Sum](https://www.spoj.com/problems/CPCRC1C/) | SPOJ | Digit DP |
-| 8 | [Count of Integers](https://leetcode.com/problems/count-of-integers/) | LC 2719 | Digit DP |
-| 9 | [Magic Number](https://codeforces.com/problemset/problem/628/D) | CF 628D | Digit DP |
+| 1 | [Count Numbers with Unique Digits](https://leetcode.com/problems/count-numbers-with-unique-digits/) | LC 357 | Digit-state warmup |
+| 2 | [Non-negative Integers without Consecutive Ones](https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/) | LC 600 | Binary digit constraint |
+| 3 | [Numbers At Most N Given Digit Set](https://leetcode.com/problems/numbers-at-most-n-given-digit-set/) | LC 902 | Restricted alphabet digit count |
+| 4 | [Digit Sum](https://www.spoj.com/problems/CPCRC1C/) | SPOJ CPCRC1C | Sum of digits in `[a, b]` |
+| 5 | ★ [Counting Numbers](https://cses.fi/problemset/task/2220) | CSES 2220 | Adjacent distinct digits in `[a, b]` |
+| 6 | ★ [Digit Sum (AtCoder)](https://atcoder.jp/contests/dp/tasks/dp_s) | AtCoder DP-S | Huge-integer modular sum count |
+| 7 | [Classy Numbers](https://codeforces.com/problemset/problem/1036/C) | CF 1036C | Bounded non-zero digit count |
+| 8 | [Count of Integers](https://leetcode.com/problems/count-of-integers/) | LC 2719 | Interval digit sum bounds |
+| 9 | [LUCIFER - Lucifer Number](https://www.spoj.com/problems/LUCIFER/) | SPOJ LUCIFER | Positional digit difference condition |
+| 10 | ★ [Magic Numbers](https://codeforces.com/problemset/problem/628/D) | CF 628D | Position-specific digit + mod M |
 
 ---
 
 ## 5.8 Probability DP & Expected Value [P3]
 
-**Topics**: Expected value via DP, linearity of expectation, probability as DP state, Markov chains (simple).
+**Topics**: Expected value recurrences, linearity of expectation, tail-sum probability (`P(X >= k)`), self-loop equation rearrangement.
 
 **Patterns**:
-- **Linearity of Expectation**: E[X+Y] = E[X] + E[Y], even when X and Y are NOT independent.
-- Expected value DP: `E[state]` = sum over transitions of `probability * (cost + E[next_state])`.
-- Coupon collector's problem: expected steps to collect all N types = N · H(N) ≈ N · ln(N).
+- Remember linearity of expectation does not require independence!
+- Eliminate self-loops in expected-step equations algebraically (`E[s] = (1 + ...) / (1 - p_self)`).
 
-**Classical Questions**: Expected dice rolls to reach a target, coupon collector.
+**Classical Questions**: Dice expectations, maximum expected roll, state absorption expectations, grid expectations.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Dice Probability](https://cses.fi/problemset/task/1725) | CSES 1725 | Probability DP |
-| 2 | [Soup Servings](https://leetcode.com/problems/soup-servings/) | LC 808 | Probability DP |
-| 3 | [Knight Probability in Chessboard](https://leetcode.com/problems/knight-probability-in-chessboard/) | LC 688 | Probability DP |
-| 4 | [New 21 Game](https://leetcode.com/problems/new-21-game/) | LC 837 | Probability DP |
-| 5 | [Random Pick with Weight](https://leetcode.com/problems/random-pick-with-weight/) | LC 528 | Prefix sum + BS |
-| 6 | [Dice Expectations (CF)](https://codeforces.com/problemset/problem/453/A) | CF 453A | Expected value |
-| 7 | [Cat and Mouse II](https://leetcode.com/problems/cat-and-mouse-ii/) | LC 1728 | Game + probability |
+| 1 | [Random Pick with Weight](https://leetcode.com/problems/random-pick-with-weight/) | LC 528 | Discrete sampling lookup |
+| 2 | [Knight Probability in Chessboard](https://leetcode.com/problems/knight-probability-in-chessboard/) | LC 688 | Bounded-step board probability |
+| 3 | ★ [Dice Probability](https://cses.fi/problemset/task/1725) | CSES 1725 | Exact sum interval probability |
+| 4 | [Coins](https://atcoder.jp/contests/dp/tasks/dp_i) | AtCoder DP-I | Bernoulli outcome distribution |
+| 5 | [Soup Servings](https://leetcode.com/problems/soup-servings/) | LC 808 | Asymptotic state probability |
+| 6 | [New 21 Game](https://leetcode.com/problems/new-21-game/) | LC 837 | Sliding probability recurrence |
+| 7 | ★ [Little Pony and Expected Maximum](https://codeforces.com/problemset/problem/453/A) | CF 453A | Maximum roll expectation |
+| 8 | [Bag of mice](https://codeforces.com/problemset/problem/148/D) | CF 148D | Alternating draw probability DP |
+| 9 | [Moving Robots](https://cses.fi/problemset/task/1726) | CSES 1726 | Grid emptiness expectation |
+| 10 | ★ [Sushi](https://atcoder.jp/contests/dp/tasks/dp_j) | AtCoder DP-J | Expected completion steps |
 
 ---
 
 ## 5.9 Monotonic Deque & Sliding Window Max/Min [P4]
 
-**Topics**: Sliding window maximum/minimum using deque, DP optimization with monotonic deque.
+**Topics**: `O(N)` sliding window extrema, bounded-window DP transitions, sliding window MEX/median.
 
 **Patterns**:
-- Maintain a deque of indices where values are monotonically decreasing (for max) or increasing (for min).
-- For each new element: pop from back while current ≤ back. Pop from front if out of window. Front = answer.
-- Used to optimize DP transitions like `dp[i] = max(dp[j] + ...) for j in [i-k, i-1]`.
+- Maintain candidate indices strictly monotonic in value and pop expired indices from the front in `O(N)` amortized.
 
-**Classical Questions**: Sliding window max, max sum subarray of size at most K.
+**Classical Questions**: Window min/max/MEX, bounded-step DP optimization, balanced sliding median.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/) | LC 239 | Deque template |
-| 2 | [Sliding Cost](https://cses.fi/problemset/task/1077) | CSES 1077 | Two heaps + sliding |
-| 3 | [Sliding Median](https://cses.fi/problemset/task/1076) | CSES 1076 | Two multisets |
-| 4 | [Jump Game VI](https://leetcode.com/problems/jump-game-vi/) | LC 1696 | DP + deque |
-| 5 | [Shortest Subarray with Sum ≥ K](https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/) | LC 862 | Deque + prefix sums |
-| 6 | [Constrained Subsequence Sum](https://leetcode.com/problems/constrained-subsequence-sum/) | LC 1425 | DP + deque |
-| 7 | [Max Value of Equation](https://leetcode.com/problems/max-value-of-equation/) | LC 1499 | Deque optimization |
+| 1 | ★ [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/) | LC 239 | Fixed-window maximum |
+| 2 | [Sliding Window Minimum](https://cses.fi/problemset/task/3221) | CSES 3221 | Large-input window minimum |
+| 3 | ★ [Jump Game VI](https://leetcode.com/problems/jump-game-vi/) | LC 1696 | Bounded-step optimal path |
+| 4 | ★ [Shortest Subarray with Sum ≥ K](https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/) | LC 862 | Signed-element minimum window |
+| 5 | [Constrained Subsequence Sum](https://leetcode.com/problems/constrained-subsequence-sum/) | LC 1425 | Spaced subsequence sum |
+| 6 | [Max Value of Equation](https://leetcode.com/problems/max-value-of-equation/) | LC 1499 | Bounded x-gap maximization |
+| 7 | [Sliding Window Mex](https://cses.fi/problemset/task/3219) | CSES 3219 | Dynamic missing value in window |
+| 8 | [Sliding Window Median](https://cses.fi/problemset/task/1076) | CSES 1076 | Dynamic window median |
+| 9 | [Sliding Window Cost](https://cses.fi/problemset/task/1077) | CSES 1077 | Dynamic window equalization cost |
 
 ---
 
 ## 5.10 Policy-Based Data Structures (PBDS) [P4]
 
-**Topics**: GNU `__gnu_pbds::tree` (ordered set / order statistics tree), finding k-th smallest element in O(log N), counting elements strictly less than X in O(log N), using PBDS as a replacement for balanced BSTs.
+**Topics**: GNU `tree_order_statistics_node_update`, `find_by_order(k)` and `order_of_key(x)` in `O(log N)`, pair indexing for multisets.
 
 **Patterns**:
-- `#include <ext/pb_ds/assoc_container.hpp>` and `#include <ext/pb_ds/tree_policy.hpp>`.
-- `tree<int, null_type, less<int>, rb_tree_tag, tree_order_statistics_node_update>` — an ordered set with:
-  - `find_by_order(k)` → iterator to k-th element (0-indexed).
-  - `order_of_key(x)` → count of elements strictly less than x.
-- To handle duplicates, use `tree<pair<int,int>, ...>` with unique second elements (e.g., index).
-- Useful as a drop-in replacement when you need dynamic order statistics without implementing a full segment tree + coordinate compression.
+- Pair values `(val, unique_id)` so multisets work seamlessly inside order-statistics trees.
+- Consider memory limits carefully (`BIT` + coordinate compression uses far less memory than PBDS when tight).
 
-**Classical Questions**: Dynamic k-th smallest, counting inversions online, rank queries.
+**Classical Questions**: Dynamic K-th queries, inversion/range counts, Josephus elimination, memory-tight BIT search.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [List Removals](https://cses.fi/problemset/task/1749) | CSES 1749 | Order statistics |
-| 2 | ★ [Josephus Problem II](https://cses.fi/problemset/task/2163) | CSES 2163 | PBDS / SegTree |
-| 3 | [Salary Queries](https://cses.fi/problemset/task/1144) | CSES 1144 | PBDS or SegTree+compress |
-| 4 | [Inversion Count](https://www.spoj.com/problems/INVCNT/) | SPOJ | PBDS approach |
-| 5 | [Count of Smaller Numbers After Self](https://leetcode.com/problems/count-of-smaller-numbers-after-self/) | LC 315 | PBDS / BIT / SegTree |
-| 6 | [Kth Smallest Element in a Sorted Matrix](https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/) | LC 378 | Heap / PBDS |
-| 7 | [Sliding Window Median](https://leetcode.com/problems/sliding-window-median/) | LC 480 | PBDS / two multisets |
-| 8 | [Rank from Stream](https://leetcode.com/problems/rank-from-stream-lcci/) | LC | PBDS / BIT |
-| 9 | [ORDERSET](https://www.spoj.com/problems/ORDERSET/) | SPOJ | PBDS archetype |
-| 10 | [Nested Ranges Count](https://cses.fi/problemset/task/2169) | CSES 2169 | PBDS / BIT |
+| 1 | [Ordered Set (Yosupo)](https://judge.yosupo.jp/problem/ordered_set) | Library Checker | Dynamic order-statistics check |
+| 2 | ★ [ORDERSET](https://www.spoj.com/problems/ORDERSET/) | SPOJ ORDERSET | Online K-th and rank queries |
+| 3 | ★ [Josephus Problem II](https://cses.fi/problemset/task/2163) | CSES 2163 | Large-N cyclic elimination |
+| 4 | [Nested Ranges Count](https://cses.fi/problemset/task/2169) | CSES 2169 | Exact interval containment counts |
+| 5 | [Sliding Window Median](https://leetcode.com/problems/sliding-window-median/) | LC 480 | Dynamic window median queries |
+| 6 | [Kth Smallest Element in Sorted Matrix](https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/) | LC 378 | Sorted matrix order statistic |
+| 7 | [Petya and Array](https://codeforces.com/problemset/problem/1042/D) | CF 1042D | Bounded-sum subarray counting |
+| 8 | [Multiset](https://codeforces.com/problemset/problem/1354/D) | CF 1354D | Memory-constrained order queries |
 
 ---
 
@@ -277,9 +262,54 @@ At this tier you push into advanced algorithmic territory. You master bitmask DP
 |----------|---------------|
 | [P1] | Segment Tree, Fenwick Tree (BIT), Bitmask DP |
 | [P2] | Tree DP, LCA & Binary Lifting |
-| [P3] | Sparse Table, Digit DP, Probability DP |
-| [P4] | Monotonic Deque, Policy-Based Data Structures (PBDS) |
+| [P3] | Sparse Table & RMQ, Digit DP, Probability DP & Expected Value |
+| [P4] | Monotonic Deque & Sliding Extrema, Policy-Based Data Structures (PBDS) |
 
-**Total problems in Tier 5: ~118**
+**Total problems in Tier 5: 100**
 
-> [Checkpoint] **Checkpoint**: You can solve Div.1 B / Div.2 E problems (1900–2000 rated). Segment trees and bitmask DP are comfortable. You can implement LCA from scratch.
+---
+
+## Tier 5 Self-Audit & Checkpoint Test
+
+### Part A: Quick Section Self-Audit
+Check each box if you can design and implement it cleanly without hints:
+- [ ] **5.1** Build custom-struct Segment Trees and walk down in `O(log N)`
+- [ ] **5.2** Combine coordinate compression and offline sorting with Fenwick Trees
+- [ ] **5.3** Formulate bitmask DP and `O(3^N)` submask transitions cleanly
+- [ ] **5.4** Code bottom-up Tree DP and tree knapsack without complexity blowups
+- [ ] **5.5** Implement binary lifting `up[v][k]`, LCA, and tree difference arrays
+- [ ] **5.6** Know when Sparse Tables apply (`min`/`max`/`GCD`) in `O(1)`
+- [ ] **5.7** Write Digit DP cleanly handling tight bounds and leading zeros
+- [ ] **5.8** Apply linearity of expectation and eliminate self-loop probabilities
+- [ ] **5.9** Optimize bounded-window DP transitions in `O(N)` via monotonic deque
+- [ ] **5.10** Use PBDS order-statistics trees (or compressed BIT equivalents) safely
+
+> **Where to start?** Skip checked sections whose `★` problems feel comfortable, and start at the earliest unchecked `[P1]`/`[P2]` section.
+
+### Part B: Blind Checkpoint Test (Timed Mini-Contest)
+Try these **5 unseen, untagged** problems on your own in **~180 minutes** before opening the notes below:
+
+| Test # | Problem | Source | Suggested Time |
+|--------|---------|--------|----------------|
+| 1 | [Counting Arrays](https://codeforces.com/problemset/problem/1749/D) | CF 1749D | 25 min |
+| 2 | [Absolute Beauty](https://codeforces.com/problemset/problem/1898/D) | CF 1898D | 30 min |
+| 3 | [Vlad and Trouble at MIT](https://codeforces.com/problemset/problem/1926/G) | CF 1926G | 35 min |
+| 4 | [The Great Equalizer](https://codeforces.com/problemset/problem/1862/G) | CF 1862G | 40 min |
+| 5 | [Maximum Subarray](https://codeforces.com/problemset/problem/1796/D) | CF 1796D | 50 min |
+
+<details>
+<summary>How to read your score &amp; where to jump in (open after trying)</summary>
+
+- **3–5 / 5 solo AC within ~180 min:** Tier 5 is solid. Move ahead to **Tier 6**.
+- **2 / 5 solo AC:** Drill the sections matching whichever problems tripped you up below.
+- **0–1 / 5 solo AC:** Start from **Section 5.1** (or patch Tier 4 fundamentals first).
+
+| Test # | Primary Sections Tested |
+|--------|-------------------------|
+| 1 | `5.7` / `4.8` Counting + Number Theory |
+| 2 | `5.9` / `4.1` Structural Bound Observation |
+| 3 | `5.4` Tree DP |
+| 4 | `5.10` / `5.1` Ordered Gap Tracking |
+| 5 | `5.3` / `5.1` State-Augmented Sequence DP |
+
+</details>

@@ -1,194 +1,197 @@
 # Tier 8: Grandmaster (CF Rating 2400 – 2599)
 
-> **Goal**: Network flow, FFT/NTT, advanced DP tricks (CHT, Alien's), Suffix Automaton. Problems regularly require combining 2–3 advanced techniques.
+> **Goal**: Network flows, bipartite matching, FFT/NTT, Convex Hull Trick, Suffix Automaton, Linear Algebra (Gaussian elimination & XOR basis), Advanced Combinatorics, and Min-Cost Max Flow.
 
-At this tier you enter the domain of elite competitive programmers. You master FFT/NTT for polynomial multiplication, advanced DP optimizations, min-cost flow, and combinatorial game theory. These topics appear in Div. 1 E and F problems. By the end of Tier 8 you will consistently solve Div. 1 D/E.
+At this tier you model optimization constraints as max-flow/min-cut and MCMF networks, accelerate convolutions with FFT/NTT, maintain dynamic linear envelopes via CHT and Li Chao trees, solve complex substring problems with Suffix Automatons, and compute linear bases over `GF(2)`.
+
+> **Note (Tiers 6–10, `2100+`):** Problems from Master onward go beyond what I can personally verify from my own level (see the README disclaimer; links and formatting are still checked automatically). I'd guess people aiming here get more out of live contests and editorial upsolving than problem sheets, though I can't say for sure since I'm far from that level. Treat this mostly as a topic index if there's something specific you want to practice.
 
 ---
 
 ## 8.1 Max Flow & Min Cut [P1]
 
-**Topics**: Ford-Fulkerson method, Edmonds-Karp (BFS-based, O(VE^2)), Dinic's algorithm (O(V^2·E)), Min-Cut Max-Flow theorem, modeling problems as flow networks.
+**Topics**: Dinic's algorithm (`O(V^2 E)` / `O(E√V)` unit), Max-Flow Min-Cut theorem, project selection, edge-disjoint paths.
 
 **Patterns**:
-- **Dinic's**: Builds level graph via BFS, finds blocking flows via DFS. Very fast in practice.
-- **Min-Cut = Max-Flow**: The minimum set of edges to cut to disconnect source from sink = max flow value.
-- Modeling: "choose one of two sides" → min-cut. Resource allocation → max flow.
+- Dinic's current-arc optimization (`ptr[]`) is critical for passing tight time limits.
+- Model `"if u chosen and v not chosen, pay C"` cleanly as directed edges in a cut graph.
 
-**Classical Questions**: Maximum flow in a network, minimum cut, closure problem.
+**Classical Questions**: Max flow, min cut edge recovery, max-weight closure modeling.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Download Speed](https://cses.fi/problemset/task/1694) | CSES 1694 | Max flow / Dinic |
-| 2 | ★ [Police Chase](https://cses.fi/problemset/task/1695) | CSES 1695 | Min cut |
-| 3 | [FASTFLOW](https://www.spoj.com/problems/FASTFLOW/) | SPOJ | Dinic stress test |
-| 4 | [Escape (CF)](https://codeforces.com/problemset/problem/1082/G) | CF 1082G | Max flow |
-| 5 | [Maximum Flow](https://judge.yosupo.jp/problem/maximum_flow) | Library Checker | Template |
-| 6 | [School Dance](https://cses.fi/problemset/task/1696) | CSES 1696 | Bipartite matching |
-| 7 | [Distinct Routes](https://cses.fi/problemset/task/1711) | CSES 1711 | Edge-disjoint paths |
+| 1 | [Maxflow](https://atcoder.jp/contests/practice2/tasks/practice2_d) | AtCoder ACL-D | Grid matching flow template |
+| 2 | ★ [Download Speed](https://cses.fi/problemset/task/1694) | CSES 1694 | Classic weighted max flow |
+| 3 | ★ [Police Chase](https://cses.fi/problemset/task/1695) | CSES 1695 | Minimum cut edge recovery |
+| 4 | [FASTFLOW - Fast Maximum Flow](https://www.spoj.com/problems/FASTFLOW/) | SPOJ FASTFLOW | High-throughput flow benchmark |
+| 5 | [Soldier and Traveling](https://codeforces.com/problemset/problem/546/E) | CF 546E | Demand-constrained flow recovery |
+| 6 | [Array and Operations](https://codeforces.com/problemset/problem/498/C) | CF 498C | Common divisor reduction cap |
+| 7 | [Flawed Flow](https://codeforces.com/problemset/problem/269/C) | CF 269C | Valid edge orientation recovery |
+| 8 | [Biologist](https://codeforces.com/problemset/problem/311/E) | CF 311E | Coupled binary choice profit |
+| 9 | ★ [Petya and Graph](https://codeforces.com/problemset/problem/1082/G) | CF 1082G | Subgraph profit minus vertex cost |
 
 ---
 
 ## 8.2 Bipartite Matching [P1]
 
-**Topics**: Maximum bipartite matching (Hopcroft-Karp O(E√V), Hungarian O(N^3)), König's theorem (min vertex cover = max matching in bipartite), Hall's theorem.
+**Topics**: Hopcroft-Karp (`O(E√V)`), König's theorem, Dilworth's theorem (DAG min path cover), Hall's marriage theorem.
 
 **Patterns**:
-- **Hopcroft-Karp**: Multiple BFS phases + DFS to find augmenting paths. O(E√V).
-- **König's theorem**: In bipartite graphs, max matching = min vertex cover.
-- **Hall's theorem**: Perfect matching exists iff for every subset S of one side, |N(S)| ≥ |S|.
+- Dinic on unit-capacity bipartite networks runs in `O(E√V)` naturally.
+- Minimum vertex cover equals maximum matching on bipartite graphs; DAG minimum path cover converts cleanly to matching.
 
-**Classical Questions**: Maximum number of job assignments, minimum vertex cover in bipartite.
+**Classical Questions**: Maximum bipartite matching, König vertex cover, unit-flow path extraction.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [School Dance](https://cses.fi/problemset/task/1696) | CSES 1696 | Bipartite matching |
-| 2 | [MATCHING - Fast Matching](https://www.spoj.com/problems/MATCHING/) | SPOJ | Hopcroft-Karp |
-| 3 | [Maximum Matching](https://judge.yosupo.jp/problem/bipartitematching) | Library Checker | Template |
-| 4 | [Course Schedule (Matching)](https://leetcode.com/problems/course-schedule/) | LC 207 | Matching variant |
-| 5 | [Cats and Dogs](https://codeforces.com/problemset/problem/808/G) | CF 808G | Bipartite matching |
-| 6 | [Distinct Routes](https://cses.fi/problemset/task/1711) | CSES 1711 | Edge-disjoint paths |
-| 7 | [Distinct Routes II](https://cses.fi/problemset/task/2130) | CSES 2130 | Flow / matching |
+| 1 | ★ [School Dance](https://cses.fi/problemset/task/1696) | CSES 1696 | Classic bipartite matching |
+| 2 | [Matching on Bipartite Graph](https://judge.yosupo.jp/problem/bipartitematching) | Library Checker | Hopcroft-Karp verification |
+| 3 | [MATCHING - Fast Matching](https://www.spoj.com/problems/MATCHING/) | SPOJ MATCHING | Large bipartite matching stress test |
+| 4 | ★ [Coin Grid](https://cses.fi/problemset/task/1709) | CSES 1709 | Minimum row/column cover |
+| 5 | [Distinct Routes](https://cses.fi/problemset/task/1711) | CSES 1711 | Edge-disjoint path recovery |
+| 6 | [Deciphering](https://codeforces.com/problemset/problem/491/C) | CF 491C | Optimal bijection cost |
+| 7 | [Fox And Dinner](https://codeforces.com/problemset/problem/510/E) | CF 510E | Cycle partition by sum condition |
 
 ---
 
 ## 8.3 FFT & NTT (Polynomial Multiplication) [P2]
 
-**Topics**: Fast Fourier Transform for O(N log N) polynomial multiplication, Number Theoretic Transform (mod prime), convolution for counting problems.
+**Topics**: Fast Fourier Transform, Number Theoretic Transform (mod `998244353`), polynomial convolution, wildcard string matching.
 
 **Patterns**:
-- Polynomial multiplication: A(x)·B(x). Naively O(N^2), FFT makes it O(N log N).
-- Convert coefficients → point values (FFT), multiply point-wise, convert back (inverse FFT).
-- NTT: same as FFT but in modular arithmetic (using primitive roots mod prime like 998244353).
-- "Count pairs summing to k" → coefficient of x^k in A(x)·B(x).
+- Reverse one array to turn cross-correlation shifts into standard polynomial multiplication.
+- Use exact NTT mod `998244353` whenever modular output is required; split-FFT covers arbitrary moduli.
 
-**Classical Questions**: Multiply two large numbers, count subset sums, polynomial convolution.
+**Classical Questions**: Polynomial convolution, sum-count frequency products, wildcard matching.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Apples and Bananas](https://cses.fi/problemset/task/2111) | CSES 2111 | FFT archetype |
-| 2 | ★ [One Bit Positions](https://cses.fi/problemset/task/2112) | CSES 2112 | FFT / NTT |
-| 3 | [POLYMUL - Polynomial Multiplication](https://www.spoj.com/problems/POLYMUL/) | SPOJ | FFT template |
-| 4 | [Multiply Strings (FFT)](https://leetcode.com/problems/multiply-strings/) | LC 43 | Big number multiply |
-| 5 | [Convolution mod](https://judge.yosupo.jp/problem/convolution_mod) | Library Checker | NTT template |
-| 6 | [Moving Robots](https://cses.fi/problemset/task/1726) | CSES 1726 | Probability + FFT |
-| 7 | [Kinematic Equation](https://codeforces.com/problemset/problem/438/E) | CF 438E | Generating functions |
-| 8 | [Signal Processing](https://cses.fi/problemset/task/2113) | CSES 2113 | FFT |
+| 1 | [Multiply Strings](https://leetcode.com/problems/multiply-strings/) | LC 43 | Digit convolution warmup |
+| 2 | [POLYMUL - Polynomial Multiplication](https://www.spoj.com/problems/POLYMUL/) | SPOJ POLYMUL | Standard polynomial product |
+| 3 | [Convolution](https://atcoder.jp/contests/practice2/tasks/practice2_f) | AtCoder ACL-F | Exact NTT mod `998244353` |
+| 4 | [Convolution (Yosupo)](https://judge.yosupo.jp/problem/convolution_mod) | Library Checker | NTT benchmark |
+| 5 | ★ [Apples and Bananas](https://cses.fi/problemset/task/2111) | CSES 2111 | Pairwise sum frequency counts |
+| 6 | ★ [One Bit Positions](https://cses.fi/problemset/task/2112) | CSES 2112 | Pairwise index distance count |
+| 7 | [Signal Processing](https://cses.fi/problemset/task/2113) | CSES 2113 | Sliding dot-product evaluation |
+| 8 | [Yet Another String Matching Problem](https://codeforces.com/problemset/problem/954/I) | CF 954I | Substring equivalence distances |
+| 9 | [Nikita and Order Statistics](https://codeforces.com/problemset/problem/993/E) | CF 993E | Subarray counts by threshold count |
+| 10 | ★ [Thief in a Shop](https://codeforces.com/problemset/problem/632/E) | CF 632E | Exact K-item sum reachability |
+| 11 | [Lucky Tickets](https://codeforces.com/problemset/problem/1096/G) | CF 1096G | Balanced half-digit sum counts |
 
 ---
 
 ## 8.4 Convex Hull Trick (CHT) [P2]
 
-**Topics**: Optimizing DP of the form `dp[i] = min/max(m_j · x_i + b_j)` where lines `y = m_j·x + b_j` are added dynamically. Li Chao tree for arbitrary order.
+**Topics**: Linear function envelopes (`y = m_j x + b_j`), monotonic deque CHT (`O(N)`), dynamic `LineContainer`, Li Chao Tree (`O(N log X)`).
 
 **Patterns**:
-- If slopes are monotonic, maintain a convex hull of lines and binary search. O(N log N) total.
-- If queries' x-values are also monotonic, pointer trick gives O(N) total.
-- **Li Chao tree**: handles arbitrary insertion order, queries by x-value. O(N log(range)).
+- Use deque CHT in `O(N)` when slopes and query points are both monotonic; otherwise use `LineContainer` or a Li Chao Tree.
+- Avoid overflow during intersection checks via `__int128` cross-multiplication.
 
-**Classical Questions**: Minimizing `a_j · x_i + b_j` over DP transitions, line container.
+**Classical Questions**: Monster Game I & II, Commando, Frog 3, rectangle selection CHT.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Monster Game I](https://cses.fi/problemset/task/2084) | CSES 2084 | CHT |
-| 2 | ★ [Monster Game II](https://cses.fi/problemset/task/2085) | CSES 2085 | Li Chao tree |
-| 3 | [NKLEAVES - Leaves](https://www.spoj.com/problems/NKLEAVES/) | SPOJ | DP + CHT |
-| 4 | [Kalila and Dimna](https://codeforces.com/problemset/problem/319/C) | CF 319C | CHT |
-| 5 | [Frog 3](https://atcoder.jp/contests/dp/tasks/dp_z) | AtCoder DP-Z | CHT template |
-| 6 | [Line Container](https://judge.yosupo.jp/problem/line_add_get_min) | Library Checker | CHT template |
-| 7 | [Commando](https://dmoj.ca/problem/ioicommando) | IOI 2010 | CHT |
+| 1 | ★ [Monster Game I](https://cses.fi/problemset/task/2084) | CSES 2084 | Monotonic linear envelope DP |
+| 2 | ★ [Monster Game II](https://cses.fi/problemset/task/2085) | CSES 2085 | Arbitrary-slope envelope DP |
+| 3 | [Line Add Get Min](https://judge.yosupo.jp/problem/line_add_get_min) | Library Checker | Dynamic line query benchmark |
+| 4 | [Segment Add Get Min](https://judge.yosupo.jp/problem/segment_add_get_min) | Library Checker | Bounded-domain Li Chao Tree |
+| 5 | ★ [Kalila and Dimna in the Logging Industry](https://codeforces.com/problemset/problem/319/C) | CF 319C | Classic monotonic cost DP |
+| 6 | [Frog 3](https://atcoder.jp/contests/dp/tasks/dp_z) | AtCoder DP-Z | Quadratic jump cost optimization |
+| 7 | [Commando](https://dmoj.ca/problem/apio10p1) | DMOJ APIO 2010 | Group partition quadratic DP |
+| 8 | [NKLEAVES - Leaves](https://www.spoj.com/problems/NKLEAVES/) | SPOJ NKLEAVES | K-group weighted gather DP |
+| 9 | ★ [The Fair Nut and Rectangles](https://codeforces.com/problemset/problem/1083/E) | CF 1083E | Non-nesting rectangle profit |
+| 10 | [Bear and Bowling 4](https://codeforces.com/problemset/problem/660/F) | CF 660F | Weighted contiguous subarray max |
 
 ---
 
 ## 8.5 Suffix Automaton [P2]
 
-**Topics**: Building a suffix automaton (DAWG) in O(N), counting distinct substrings, LCS of two strings, substring matching.
+**Topics**: `O(N)` SAM construction, endpos classes, suffix link trees, k-th distinct substring, LCS of multiple strings.
 
 **Patterns**:
-- Suffix automaton has at most 2N-1 states and 3N-4 transitions.
-- Each state represents an equivalence class of substrings (same right extensions).
-- Number of distinct substrings = Σ(len[v] - len[link[v]]) for all states v.
-- LCS via suffix automaton: process second string on first string's SAM.
+- Accumulate state frequencies bottom-up along decreasing `len[v]` instead of explicit recursion.
 
-**Classical Questions**: Number of distinct substrings, longest common substring, lexicographic k-th substring.
+**Classical Questions**: Lexicographic k-th substring, multi-string LCS, occurrence-weighted substring sums.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [SUBLEX - Lex Substring Search](https://www.spoj.com/problems/SUBLEX/) | SPOJ | SAM archetype |
-| 2 | [Distinct Substrings (SAM)](https://www.spoj.com/problems/DISUBSTR/) | SPOJ | SAM |
-| 3 | [Suffix Automaton](https://judge.yosupo.jp/problem/number_of_substrings) | Library Checker | SAM template |
-| 4 | [LCS2 - Longest Common Substring II](https://www.spoj.com/problems/LCS2/) | SPOJ | SAM multi-string |
-| 5 | [Longest Common Substring](https://www.spoj.com/problems/LCS/) | SPOJ | SAM |
-| 6 | [Good Substrings (CF)](https://codeforces.com/problemset/problem/271/D) | CF 271D | SAM / hash |
-| 7 | [Repeat (CF)](https://codeforces.com/problemset/problem/1015/F) | CF 1015F | SAM |
+| 1 | ★ [SUBLEX - Lex Substring Search](https://www.spoj.com/problems/SUBLEX/) | SPOJ SUBLEX | Lexicographic k-th distinct substring |
+| 2 | [Longest Common Substring (Yosupo)](https://judge.yosupo.jp/problem/longest_common_substring) | Library Checker | Two-string LCS template |
+| 3 | ★ [Longest Common Substring (SPOJ)](https://www.spoj.com/problems/LCS/) | SPOJ LCS | Classic linear two-string LCS |
+| 4 | [LCS2 - Longest Common Substring II](https://www.spoj.com/problems/LCS2/) | SPOJ LCS2 | Multi-string longest common substring |
+| 5 | [Match & Catch](https://codeforces.com/problemset/problem/427/D) | CF 427D | Shortest unique common substring |
+| 6 | [Fake News (hard)](https://codeforces.com/problemset/problem/802/G3) | CF 802G3 | Pairwise substring match score |
+| 7 | [String (CF 123D)](https://codeforces.com/problemset/problem/123/D) | CF 123D | Occurrence-weighted substring sum |
+| 8 | [Cyclical Quest](https://codeforces.com/problemset/problem/235/C) | CF 235C | Distinct cyclic rotation matches |
 
 ---
 
 ## 8.6 Linear Algebra & Gaussian Elimination [P3]
 
-**Topics**: Gaussian elimination over reals and GF(2) (XOR), solving systems of linear equations, matrix rank, determinant, linear basis (XOR basis).
+**Topics**: Gaussian elimination over reals and `GF(2)`, matrix rank/determinant, XOR linear basis (`basis[0..60]`), online range XOR basis.
 
 **Patterns**:
-- **XOR Basis / Linear Basis**: Represent numbers as vectors over GF(2). Build a basis of at most 60 elements (for 64-bit integers). The maximum XOR subset is found greedily.
-- **Gaussian elimination**: O(N^3) for N equations. Over GF(2): O(N^2/32) with bitset.
+- Maintain `basis[]` from highest bit downward to test representability or maximize subset XOR in `O(log MAX)`.
 
-**Classical Questions**: Max XOR of any subset, solving systems of XOR equations.
+**Classical Questions**: Max XOR subset, prefix/range XOR basis, modular/binary linear systems.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Ivan and Burgers](https://codeforces.com/problemset/problem/1100/F) | CF 1100F | Linear basis |
-| 2 | [XOR Basis](https://judge.yosupo.jp/problem/xor_basis) | Library Checker | Template |
-| 3 | [Maximum XOR Subarray](https://www.spoj.com/problems/XMAX/) | SPOJ | Linear basis |
-| 4 | [Gaussian Elimination GF2](https://judge.yosupo.jp/problem/system_of_linear_equations) | Library Checker | Template |
-| 5 | [XOR on Segment](https://codeforces.com/problemset/problem/1654/F) | CF 1654F | Basis + SegTree |
-| 6 | [Maximum XOR of Two Numbers](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/) | LC 421 | Trie / basis |
-| 7 | [Check if There is a Valid Path](https://codeforces.com/problemset/problem/100/J) | CF | Gauss elim |
-| 8 | [Determinant (Mod)](https://judge.yosupo.jp/problem/matrix_det) | Library Checker | Gauss |
+| 1 | ★ [Maximum Xor Subset](https://cses.fi/problemset/task/3191) | CSES 3191 | Max subset XOR classic |
+| 2 | [XMAX - XOR Maximization](https://www.spoj.com/problems/XMAX/) | SPOJ XMAX | Large-integer XOR basis |
+| 3 | [Square Subsets](https://codeforces.com/problemset/problem/895/C) | CF 895C | Subset product square count |
+| 4 | [(Zero XOR Subset)-less](https://codeforces.com/problemset/problem/1101/G) | CF 1101G | Maximum partition without zero-XOR |
+| 5 | ★ [Ivan and Burgers](https://codeforces.com/problemset/problem/1100/F) | CF 1100F | Static range maximum XOR query |
+| 6 | [Mahmoud and Ehab and yet another xor task](https://codeforces.com/problemset/problem/959/F) | CF 959F | Prefix subset target XOR count |
+| 7 | [System of Linear Equations (Mod 2)](https://judge.yosupo.jp/problem/system_of_linear_equations_mod_2) | Library Checker | Binary linear system solver |
+| 8 | [System of Linear Equations (CSES)](https://cses.fi/problemset/task/3154) | CSES 3154 | Modular Gaussian elimination |
+| 9 | [Determinant of Matrix](https://judge.yosupo.jp/problem/matrix_det) | Library Checker | Modular determinant computation |
+| 10 | [Broken robot](https://codeforces.com/problemset/problem/24/D) | CF 24D | Structured row expectation solver |
 
 ---
 
 ## 8.7 Advanced Combinatorics [P3]
 
-**Topics**: Burnside's lemma (counting under symmetry), Polya enumeration, Catalan numbers, Stirling numbers, advanced counting.
+**Topics**: Burnside's lemma & Pólya enumeration, Stirling numbers, reflected Catalan paths.
 
 **Patterns**:
-- **Burnside's lemma**: Number of distinct colorings = (1/|G|) · Σ|Fix(g)| over all symmetries g.
-- **Catalan numbers**: C(n) = C(2n, n)/(n+1). Counts: balanced brackets, binary trees, non-crossing partitions, etc.
-- **Stirling numbers** of 2nd kind S(n,k): partitioning n items into k non-empty subsets.
+- Count symmetry orbits by averaging fixed points across group transformations.
 
-**Classical Questions**: Counting distinct necklaces under rotation, distributing objects into indistinguishable boxes.
+**Classical Questions**: Necklace/grid symmetry counting, prefix-constrained Catalan, Stirling partitions.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Colorings (Burnside)](https://codeforces.com/problemset/problem/1474/F) | CF 1474F | Burnside |
-| 2 | [Bracket Sequences I](https://cses.fi/problemset/task/2064) | CSES 2064 | Catalan |
-| 3 | [Bracket Sequences II](https://cses.fi/problemset/task/2187) | CSES 2187 | Catalan variant |
-| 4 | [Stirling Numbers 2nd](https://judge.yosupo.jp/problem/stirling_number_of_the_second_kind) | Library Checker | Template |
-| 5 | [Counting Necklaces](https://cses.fi/problemset/task/2209) | CSES 2209 | Burnside |
-| 6 | [Necklace (Burnside)](https://codeforces.com/problemset/problem/886/E) | CF 886E | Burnside |
-| 7 | [Unique BSTs](https://leetcode.com/problems/unique-binary-search-trees/) | LC 96 | Catalan |
+| 1 | [Unique Binary Search Trees](https://leetcode.com/problems/unique-binary-search-trees/) | LC 96 | Catalan sequence warmup |
+| 2 | ★ [Bracket Sequences II](https://cses.fi/problemset/task/2187) | CSES 2187 | Prefix-constrained bracket count |
+| 3 | ★ [Counting Necklaces](https://cses.fi/problemset/task/2209) | CSES 2209 | Cyclic rotation symmetry |
+| 4 | [Counting Grids](https://cses.fi/problemset/task/2210) | CSES 2210 | Square rotation symmetry |
+| 5 | [Stirling Number of the Second Kind](https://judge.yosupo.jp/problem/stirling_number_of_the_second_kind) | Library Checker | Partition numbers mod `998244353` |
+| 6 | [Cards](https://codeforces.com/problemset/problem/1278/F) | CF 1278F | Higher moments of binomials |
+| 7 | [Partitions](https://codeforces.com/problemset/problem/961/G) | CF 961G | Weighted set partition sum |
 
 ---
 
 ## 8.8 Min-Cost Max Flow (MCMF) [P4]
 
-**Topics**: MCMF algorithms (SPFA-based, Bellman-Ford-based), modeling assignment/transportation problems as MCMF.
+**Topics**: Successive shortest augmenting paths (Johnson potentials + Dijkstra / SPFA), min-cost circulation/matching.
 
 **Patterns**:
-- Extend max flow to also minimize total cost. Each edge has both capacity and cost-per-unit-flow.
-- Build flow network with costs. Use SPFA (or Bellman-Ford) for finding minimum cost augmenting paths.
-- Applications: optimal assignment, transportation, weighted bipartite matching.
+- Prefer Dijkstra with Johnson potentials over SPFA when graphs can trigger quadratic worst-case shortest path relaxations.
 
-**Classical Questions**: Optimal job assignment with costs, minimum cost circulation.
+**Classical Questions**: Parcel delivery, min-cost assignment, disjoint K-route cost minimization.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Parcel Delivery](https://cses.fi/problemset/task/2121) | CSES 2121 | MCMF |
-| 2 | [Task Assignment](https://cses.fi/problemset/task/2129) | CSES 2129 | MCMF |
-| 3 | [Min Cost Flow](https://judge.yosupo.jp/problem/min_cost_b_flow) | Library Checker | MCMF template |
-| 4 | [GREED (SPOJ)](https://www.spoj.com/problems/GREED/) | SPOJ | MCMF |
-| 5 | [Cost Flow](https://codeforces.com/problemset/problem/164/C) | CF 164C | MCMF |
-| 6 | [Minimum Cost to Buy Apples](https://leetcode.com/problems/minimum-cost-to-buy-apples/) | LC 2473 | MCMF / Dijkstra |
+| 1 | [MinCostFlow](https://atcoder.jp/contests/practice2/tasks/practice2_e) | AtCoder ACL-E | Bounded grid min-cost flow |
+| 2 | ★ [Parcel Delivery](https://cses.fi/problemset/task/2121) | CSES 2121 | Exact K-unit min-cost flow |
+| 3 | ★ [Task Assignment](https://cses.fi/problemset/task/2129) | CSES 2129 | Min-cost bipartite assignment |
+| 4 | [Assignment Problem](https://judge.yosupo.jp/problem/assignment) | Library Checker | Weighted bipartite matching |
+| 5 | [Distinct Routes II](https://cses.fi/problemset/task/2130) | CSES 2130 | Minimum-edge K-path recovery |
+| 6 | [Minimum Cost b-flow](https://judge.yosupo.jp/problem/min_cost_b_flow) | Library Checker | Supply-demand network flow |
+| 7 | [Machine Programming](https://codeforces.com/problemset/problem/164/C) | CF 164C | Bounded-overlap weighted intervals |
+| 8 | [Binary Tree on Plane](https://codeforces.com/problemset/problem/277/E) | CF 277E | Optimal Euclidean binary tree |
+| 9 | [Matrix Problem](https://codeforces.com/problemset/problem/1913/E) | CF 1913E | Row/column degree balancing |
 
 ---
 
@@ -197,10 +200,10 @@ At this tier you enter the domain of elite competitive programmers. You master F
 | Priority | Topics Covered |
 |----------|---------------|
 | [P1] | Max Flow & Min Cut, Bipartite Matching |
-| [P2] | FFT/NTT, Convex Hull Trick, Suffix Automaton |
-| [P3] | Linear Algebra & Gauss, Advanced Combinatorics |
+| [P2] | FFT & NTT, Convex Hull Trick, Suffix Automaton |
+| [P3] | Linear Algebra & Gauss/XOR Basis, Advanced Combinatorics |
 | [P4] | Min-Cost Max Flow |
 
-**Total problems in Tier 8: ~90**
+**Total problems in Tier 8: 71**
 
-> [Checkpoint] **Checkpoint**: You can solve Div.1 D/E problems (2400–2600 rated). Flow networks, FFT, CHT, and suffix automatons are tools you reach for naturally.
+> [Checkpoint] **Checkpoint**: Div.1 D/E level (`2400–2599`). Use these sections selectively alongside regular contests and editorial upsolving.

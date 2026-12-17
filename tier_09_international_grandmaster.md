@@ -1,171 +1,157 @@
 # Tier 9: International Grandmaster (CF Rating 2600 – 2899)
 
-> **Goal**: Mastery of advanced techniques. Alien's trick, generating functions, Link-Cut Trees, advanced geometry. Problems routinely require novel combinations of techniques or reading research papers.
+> **Goal**: Alien's Trick (WQS binary search), Formal Power Series / Generating Functions, Link-Cut Trees, Lagrange Interpolation, Advanced Geometry, Advanced Number Theory, and Sprague-Grundy Nimbers.
 
-At this tier you operate at the frontier of competitive programming. You master advanced geometry, persistent and specialized segment trees, randomized algorithms, and the most powerful string data structures. These topics appear in Div. 1 E and F problems and IOI/ICPC finals. By the end of Tier 9 you will be capable of solving the hardest problems in major contests.
+At this tier you operate at Div. 1 E/F, IOI, and ICPC World Finals breadth. You drop exact-`K` DP dimensions via convex penalties, manipulate formal power series via Newton's method, maintain dynamic forests in `O(log N)` amortized time, interpolate degree-`K` polynomials in `O(K)`, handle Minkowski/calipers geometry, factor 64-bit numbers cleanly, and evaluate complex impartial games.
+
+> **Note (Tiers 6–10, `2100+`):** Problems from Master onward go beyond what I can personally verify from my own level (see the README disclaimer; links and formatting are still checked automatically). I'd guess people aiming here get more out of live contests and editorial upsolving than problem sheets, though I can't say for sure since I'm far from that level. Treat this mostly as a topic index if there's something specific you want to practice.
 
 ---
 
 ## 9.1 Alien's Trick (Lambda / Lagrange Relaxation) [P1]
 
-**Topics**: Penalty-based optimization to remove a constraint (e.g., "use exactly K segments"), WQS binary search (Aliens trick), trading off a Lagrange multiplier.
+**Topics**: WQS binary search / Lagrange multiplier penalty `λ` for convex/concave `"exact K"` DP, handling collinear ties carefully.
 
 **Patterns**:
-- Problem: "Minimize cost using exactly K of something."
-- Add a penalty λ for each unit used. Binary search on λ so that the unconstrained optimum uses exactly K units.
-- The unconstrained problem (with penalty) is often much simpler (e.g., O(N) greedy instead of O(NK) DP).
-- Key requirement: the answer must be convex/concave in K.
+- Replace an `"at most / exactly K"` constraint with a per-item penalty `λ` and binary search `λ`, breaking ties consistently on equal marginal gains.
 
-**Classical Questions**: IOI 2016 Aliens (minimum cost to cover points with K squares).
+**Classical Questions**: Stock transactions in `O(N log C)`, IOI 2016 Aliens, nested WQS searches.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Aliens (IOI)](https://oj.uz/problem/view/IOI16_aliens) | IOI 2016 | Alien's trick archetype |
-| 2 | [Sequence (CF)](https://codeforces.com/problemset/problem/13/C) | CF 13C | WQS BS |
-| 3 | [Lamps (CF)](https://codeforces.com/problemset/problem/1515/G) | CF 1515G | Alien |
-| 4 | [Parallel Scheduling](https://codeforces.com/problemset/problem/802/O) | CF 802O | WQS BS |
-| 5 | [Mowing the Lawn (IOI)](https://oj.uz/problem/view/IOI09_mowing) | IOI 2009 | DP + deque / WQS |
-| 6 | [k-th Largest Area](https://codeforces.com/problemset/problem/1270/E) | CF 1270E | WQS related |
+| 1 | ★ [Best Time to Buy and Sell Stock IV](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/) | LC 188 | K-transaction linear DP |
+| 2 | ★ [Aliens](https://oj.uz/problem/view/IOI16_aliens) | oj.uz IOI 2016 | K-square enclosing optimization |
+| 3 | [Guard Duty (medium)](https://codeforces.com/problemset/problem/958/E2) | CF 958E2 | Minimum K adjacent gaps |
+| 4 | [Sequence](https://codeforces.com/problemset/problem/13/C) | CF 13C | Piecewise-linear convex DP |
+| 5 | ★ [New Year and Handle Change](https://codeforces.com/problemset/problem/1279/F) | CF 1279F | Bounded-operation string optimization |
+| 6 | [April Fools' Problem (hard)](https://codeforces.com/problemset/problem/802/M3) | CF 802M3 | Exact-K pair cost minimization |
+| 7 | [Gosha is hunting](https://codeforces.com/problemset/problem/739/E) | CF 739E | Two-parameter probability relaxation |
 
 ---
 
 ## 9.2 Generating Functions [P2]
 
-**Topics**: Ordinary generating functions (OGF), exponential generating functions (EGF), operations on formal power series (addition, multiplication, inversion, composition), solving recurrences via generating functions.
+**Topics**: OGF / EGF counting, Formal Power Series operations (`inv`, `exp`, `log`, `pow`) via Newton's method in `O(N log N)`.
 
 **Patterns**:
-- OGF: A(x) = Σ a_n · x^n. Product of OGFs = convolution (FFT/NTT).
-- Inverse: A(x)^(-1) computed via Newton's method in O(N log N).
-- EGF: A(x) = Σ a_n · x^n / n!. Product corresponds to "labeled" combination.
-- Partition function, Fibonacci closed form, derangement formula — all derivable via GFs.
+- Doubling precision `mod x^k -> mod x^{2k}` computes `inv`, `log`, `exp`, and `sqrt` in `O(N log N)` alongside NTT.
 
-**Classical Questions**: Computing partition numbers, composition of formal power series.
+**Classical Questions**: FPS inverse/exp/log, integer partitions, labeled/unlabeled tree counting, subset sums.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Kinematic Equation](https://codeforces.com/problemset/problem/438/E) | CF 438E | GF |
-| 2 | [Inv of Formal Power Series](https://judge.yosupo.jp/problem/inv_of_formal_power_series) | Library Checker | Template |
-| 3 | [Exp of Formal Power Series](https://judge.yosupo.jp/problem/exp_of_formal_power_series) | Library Checker | Template |
-| 4 | [Log of Formal Power Series](https://judge.yosupo.jp/problem/log_of_formal_power_series) | Library Checker | Template |
-| 5 | [Partition Function](https://judge.yosupo.jp/problem/partition_function) | Library Checker | GF application |
-| 6 | [Trees (CF)](https://codeforces.com/problemset/problem/940/F) | CF 940F | EGF |
-| 7 | [Subset Sum](https://judge.yosupo.jp/problem/sharp_p_subset_sum) | Library Checker | GF / NTT |
+| 1 | ★ [Inv of Formal Power Series](https://judge.yosupo.jp/problem/inv_of_formal_power_series) | Library Checker | FPS inverse template |
+| 2 | [Log of Formal Power Series](https://judge.yosupo.jp/problem/log_of_formal_power_series) | Library Checker | FPS logarithm benchmark |
+| 3 | ★ [Exp of Formal Power Series](https://judge.yosupo.jp/problem/exp_of_formal_power_series) | Library Checker | FPS exponential benchmark |
+| 4 | [Partition Function](https://judge.yosupo.jp/problem/partition_function) | Library Checker | Generating function partitions |
+| 5 | [$\#_p$ Subset Sum](https://judge.yosupo.jp/problem/sharp_p_subset_sum) | Library Checker | Exact modular subset sums |
+| 6 | ★ [The Child and Binary Tree](https://codeforces.com/problemset/problem/438/E) | CF 438E | Weighted binary tree counts |
+| 7 | [Bandit Blues](https://codeforces.com/problemset/problem/960/G) | CF 960G | Permutation prefix/suffix maxima |
+| 8 | [PolandBall and Many Other Balls](https://codeforces.com/problemset/problem/755/G) | CF 755G | All K-group match counts |
 
 ---
 
 ## 9.3 Link-Cut Trees [P2]
 
-**Topics**: Splay-tree-based dynamic forest structure. Supports cut, link, path queries, subtree queries — all in O(log N) amortized.
+**Topics**: Splay-based dynamic forests (`link`, `cut`, `evert`), path aggregates in `O(log N)` amortized time, virtual subtree maintenance.
 
 **Patterns**:
-- **access(v)**: make v-to-root path a preferred path (single splay tree).
-- **link(u, v)**: make v a child of u.
-- **cut(u, v)**: remove edge (u, v).
-- **path query**: access both endpoints, answer is in the splay tree.
-- Used when edges are added/removed dynamically and you need path aggregates.
+- Maintain `virtual_sum` separately from splay-subtree aggregates when queries ask for full dynamic subtree sums.
 
-**Classical Questions**: Dynamic connectivity with path max, dynamic tree LCA.
+**Classical Questions**: Dynamic link/cut path sum/composite, dynamic connectivity, subtree queries.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Dynamic Connectivity](https://cses.fi/problemset/task/2133) | CSES 2133 | LCT / offline DSU |
-| 2 | [Link-Cut Tree](https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_path_sum) | Library Checker | LCT template |
-| 3 | [Dynamic Tree Vertex Set Path Composite](https://judge.yosupo.jp/problem/dynamic_tree_vertex_set_path_composite) | Library Checker | LCT |
-| 4 | [QTREE (Dynamic)](https://www.spoj.com/problems/QTREE/) | SPOJ | LCT |
-| 5 | [OTOCI](https://www.spoj.com/problems/OTOCI/) | SPOJ | LCT |
-| 6 | [Disconnected Graph](https://codeforces.com/problemset/problem/117/E) | CF 117E | LCT |
+| 1 | ★ [Dynamic Tree Vertex Add Path Sum](https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_path_sum) | Library Checker | Dynamic forest path sums |
+| 2 | [Dynamic Tree Vertex Set Path Composite](https://judge.yosupo.jp/problem/dynamic_tree_vertex_set_path_composite) | Library Checker | Non-commutative path composite |
+| 3 | [Dynamic Tree Vertex Add Subtree Sum](https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_subtree_sum) | Library Checker | Dynamic forest subtree queries |
+| 4 | ★ [DYNACON1 - Dynamic Tree Connectivity](https://www.spoj.com/problems/DYNACON1/) | SPOJ DYNACON1 | Online link/cut connectivity |
+| 5 | [OTOCI](https://www.spoj.com/problems/OTOCI/) | SPOJ OTOCI | Online tree merges and path sums |
+| 6 | [Tree or not Tree](https://codeforces.com/problemset/problem/117/E) | CF 117E | Dynamic edge-state component queries |
 
 ---
 
 ## 9.4 Lagrange Interpolation & Sum of Powers [P3]
 
-**Topics**: Given K+1 points, recover polynomial of degree K in O(K) or O(K log K). Computing Σi^k for i=1..N in O(K).
+**Topics**: Polynomial recovery from `K+1` points in `O(K)` (consecutive `x`) or `O(K log^2 K)` (arbitrary points), sum-of-powers polynomials.
 
 **Patterns**:
-- **Lagrange interpolation**: P(x) = Σ y_i · Π(x - x_j) / Π(x_i - x_j) for j ≠ i.
-- When x-values are 0, 1, 2, ..., K: simplify using prefix/suffix products. O(K) evaluation.
-- Sum of k-th powers: S(n) = Σi^k is a polynomial of degree k+1 in n. Evaluate at k+2 points to interpolate.
+- Whenever an answer in `N` proves to be a low-degree polynomial (`deg <= K`), compute `K+1` small values and interpolate `P(N)`.
 
-**Classical Questions**: Sum of k-th powers for large N, evaluating a polynomial given by k+1 values.
+**Classical Questions**: Sum of k-th powers, multipoint evaluation, polynomial DP interpolation.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Sum of k-th Powers](https://codeforces.com/problemset/problem/622/F) | CF 622F | Lagrange |
-| 2 | [Polynomial Interpolation](https://judge.yosupo.jp/problem/polynomial_interpolation) | Library Checker | Template |
-| 3 | [Multipoint Evaluation](https://judge.yosupo.jp/problem/multipoint_evaluate) | Library Checker | Template |
-| 4 | [Xor-sequences](https://codeforces.com/problemset/problem/691/E) | CF 691E | Matrix exp + interpolation |
-| 5 | [Highways](https://codeforces.com/problemset/problem/1142/E) | CF 1142E | Interpolation |
-| 6 | [Bernoulli Sum](https://codeforces.com/problemset/problem/258/D) | CF 258D | Lagrange + number theory |
+| 1 | ★ [The Sum of the k-th Powers](https://codeforces.com/problemset/problem/622/F) | CF 622F | Large-N power sum evaluation |
+| 2 | ★ [Polynomial Interpolation](https://judge.yosupo.jp/problem/polynomial_interpolation) | Library Checker | Arbitrary-point interpolation |
+| 3 | [Multipoint Evaluation](https://judge.yosupo.jp/problem/multipoint_evaluation) | Library Checker | Batch polynomial evaluation |
+| 4 | [Cowmpany Cowmpensation](https://codeforces.com/problemset/problem/995/F) | CF 995F | High-range bounded tree DP |
+| 5 | [Fancy Arrays](https://codeforces.com/problemset/problem/1895/F) | CF 1895F | Large-value bounded sequences |
 
 ---
 
 ## 9.5 Advanced Computational Geometry [P3]
 
-**Topics**: Half-plane intersection, Minkowski sum, rotating calipers, Voronoi diagram intuition, line-point duality, advanced sweep line problems.
+**Topics**: Rotating calipers, Minkowski sums of convex polygons, convex layers, Welzl's minimum enclosing circle, polar angle sweeps.
 
 **Patterns**:
-- **Rotating calipers**: Find furthest pair (diameter of convex hull) in O(N) after hull.
-- **Half-plane intersection**: Intersection of half-planes = convex polygon. O(N log N) via sorting + deque.
-- **Minkowski sum**: Sum of two convex polygons is a convex polygon. Computed in O(N+M).
+- Advance antipodal/sweep pointers monotonically around convex hulls to keep hull-pair queries linear.
 
-**Classical Questions**: Width of a convex hull, maximum distance pair, visibility from a point.
+**Classical Questions**: Convex layers, Minkowski sum, minimum enclosing circle, triangle sweeps.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Convex Hull](https://cses.fi/problemset/task/2195) | CSES 2195 | Convex hull |
-| 2 | [Minimum Euclidean Distance](https://cses.fi/problemset/task/2194) | CSES 2194 | Closest pair |
-| 3 | [All Manhattan Distances](https://cses.fi/problemset/task/3411) | CSES 3411 | Manhattan geometry |
-| 4 | [Half-plane Intersection](https://judge.yosupo.jp/problem/convex_hull) | Library Checker | Template |
-| 5 | [GCDSSQ](https://codeforces.com/problemset/problem/475/D) | CF 475D | Geometry + math |
-| 6 | [Rotating Calipers](https://codeforces.com/problemset/problem/1189/D) | CF 1189D | Geometry |
-| 7 | [Intersection of F(x)](https://www.spoj.com/problems/TLINE/) | SPOJ | Geometry |
+| 1 | [All Manhattan Distances](https://cses.fi/problemset/task/3411) | CSES 3411 | Exact all-pairs L1 distance sum |
+| 2 | ★ [Furthest Pair of Points](https://judge.yosupo.jp/problem/furthest_pair) | Library Checker | Planar diameter computation |
+| 3 | [Convex Layers](https://judge.yosupo.jp/problem/convex_layers) | Library Checker | Iterated convex hull peeling |
+| 4 | [Minimum Enclosing Circle](https://judge.yosupo.jp/problem/minimum_enclosing_circle) | Library Checker | Expected linear bounding circle |
+| 5 | [Geometers Anonymous Club](https://codeforces.com/problemset/problem/1195/F) | CF 1195F | Polygon sum complexity queries |
+| 6 | ★ [Mogohu-Rea Idol](https://codeforces.com/problemset/problem/87/E) | CF 87E | Multi-polygon sum containment |
+| 7 | [Disjoint Triangles](https://codeforces.com/problemset/problem/1025/F) | CF 1025F | Disjoint triangle pair count |
 
 ---
 
 ## 9.6 Advanced Number Theory [P3]
 
-**Topics**: Pollard's Rho (factoring large numbers), Miller-Rabin primality test, Chinese Remainder Theorem (CRT), discrete logarithm (Baby-step Giant-step), primitive roots.
+**Topics**: Deterministic 64-bit Miller-Rabin, Pollard's Rho factorization, CRT, Baby-Step Giant-Step discrete log, primitive roots, floor sum.
 
 **Patterns**:
-- **Miller-Rabin**: Probabilistic primality test in O(K log^2 N). Deterministic for N < 3.3·10^24 with specific witnesses.
-- **Pollard's Rho**: Expected O(N^(1/4)) factorization.
-- **CRT**: Combine congruences x ≡ a_i mod m_i (pairwise coprime) into x ≡ A mod (Πm_i).
-- **BSGS**: Find x such that a^x ≡ b (mod p) in O(√p).
+- Multiply 64-bit integers safely via `__int128` inside modular exponentiation and Pollard's Rho.
 
-**Classical Questions**: Factorize a 10^18 number, solve modular equations.
+**Classical Questions**: 64-bit factorization, discrete logarithms, linear floor sums, modular power towers.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Factorize](https://judge.yosupo.jp/problem/factorize) | Library Checker | Pollard's Rho |
-| 2 | [Primality Test](https://judge.yosupo.jp/problem/primality_test) | Library Checker | Miller-Rabin |
-| 3 | [Discrete Logarithm](https://judge.yosupo.jp/problem/discrete_logarithm_mod) | Library Checker | BSGS |
-| 4 | [CRT (Chinese Remainder)](https://judge.yosupo.jp/problem/chinese_remainder) | Library Checker | CRT |
-| 5 | [Primitive Root](https://judge.yosupo.jp/problem/primitive_root) | Library Checker | Template |
-| 6 | [Big Primes](https://www.spoj.com/problems/BIGNUMS/) | SPOJ | Factorization |
-| 7 | [Sum of Floor of Rationals](https://judge.yosupo.jp/problem/sum_of_floor_of_linear) | Library Checker | Number theory |
+| 1 | [Primality Test](https://judge.yosupo.jp/problem/primality_test) | Library Checker | 64-bit deterministic primality |
+| 2 | ★ [Factorize](https://judge.yosupo.jp/problem/factorize) | Library Checker | 64-bit integer factorization |
+| 3 | [Discrete Logarithm](https://judge.yosupo.jp/problem/discrete_logarithm_mod) | Library Checker | General modular discrete log |
+| 4 | [Primitive Root](https://judge.yosupo.jp/problem/primitive_root) | Library Checker | Multiplicative generator search |
+| 5 | [Kth Root (Mod)](https://judge.yosupo.jp/problem/kth_root_mod) | Library Checker | Modular root extraction |
+| 6 | [Sum of Floor of Linear](https://judge.yosupo.jp/problem/sum_of_floor_of_linear) | Library Checker | Linear floor summation |
+| 7 | ★ [Floor Sum](https://atcoder.jp/contests/practice2/tasks/practice2_c) | AtCoder ACL-C | Lattice points below line |
+| 8 | [Lunar New Year and a Recursive Sequence](https://codeforces.com/problemset/problem/1106/F) | CF 1106F | Multiplicative recurrence recovery |
+| 9 | ★ [Power Tower](https://codeforces.com/problemset/problem/906/D) | CF 906D | Range power-tower modulo queries |
 
 ---
 
 ## 9.7 Sprague-Grundy Theory (Advanced) [P4]
 
-**Topics**: Grundy numbers (nimbers) for impartial games, computing Grundy values via mex, combining independent games via XOR of Grundy values, Green Hackenbush.
+**Topics**: Sprague-Grundy theorem, `mex` over successor states, XOR decomposition of independent components, DAG/grid nimbers.
 
 **Patterns**:
-- **Grundy number** of a position = mex({Grundy(successor positions)}).
-- mex(S) = smallest non-negative integer NOT in S.
-- XOR of Grundy numbers of independent game components = Grundy number of the combined game.
-- First player wins iff total Grundy ≠ 0.
+- Whenever moves decompose a state into disjoint independent subgames, XOR their Grundy values.
 
-**Classical Questions**: General nim-like games, turning turtles, graph games.
+**Classical Questions**: Splitting games, prime-exponent games, 2D region games, DAG game invariants.
 
 | # | Problem | Source | Notes |
 |---|---------|--------|-------|
-| 1 | ★ [Grundy's Game](https://cses.fi/problemset/task/2207) | CSES 2207 | Grundy |
-| 2 | [Nim Game III](https://cses.fi/problemset/task/2208) | CSES 2208 | Nim variant |
-| 3 | [Another Game (CF)](https://codeforces.com/problemset/problem/850/C) | CF 850C | Game theory variant |
-| 4 | [Game with string](https://codeforces.com/problemset/problem/155/B) | CF 155B | Grundy |
-| 5 | [Green Hackenbush](https://codeforces.com/problemset/problem/850/C) | CF 850C | Nimber |
-| 6 | [Treblecross](https://codeforces.com/problemset/problem/839/E) | CF 839E | Grundy + game |
+| 1 | [Game of Stones](https://codeforces.com/problemset/problem/768/E) | CF 768E | History-restricted pile game |
+| 2 | ★ [Grundy's Game](https://cses.fi/problemset/task/2207) | CSES 2207 | Unequal pile splitting game |
+| 3 | [Another Game](https://cses.fi/problemset/task/2208) | CSES 2208 | Multi-pile subset subtraction |
+| 4 | ★ [Arpa and a game with Mojtaba](https://codeforces.com/problemset/problem/850/C) | CF 850C | Prime-power divisor game |
+| 5 | [World of Darkraft](https://codeforces.com/problemset/problem/138/D) | CF 138D | 2D grid cutting game |
+| 6 | [Nullify The Matrix](https://codeforces.com/problemset/problem/1451/F) | CF 1451F | Path-decreasing matrix game |
+| 7 | [Election Promises](https://codeforces.com/problemset/problem/1149/E) | CF 1149E | Arbitrary directed graph token game |
 
 ---
 
@@ -174,10 +160,10 @@ At this tier you operate at the frontier of competitive programming. You master 
 | Priority | Topics Covered |
 |----------|---------------|
 | [P1] | Alien's Trick (WQS Binary Search) |
-| [P2] | Generating Functions, Link-Cut Trees |
+| [P2] | Generating Functions & FPS, Link-Cut Trees |
 | [P3] | Lagrange Interpolation, Advanced Geometry, Advanced Number Theory |
 | [P4] | Sprague-Grundy Theory (Advanced) |
 
-**Total problems in Tier 9: ~75**
+**Total problems in Tier 9: 49**
 
-> [Checkpoint] **Checkpoint**: You can solve Div.1 E/F problems. You read IOI/ICPC World Finals editorials comfortably. Almost any single technique is within reach.
+> [Checkpoint] **Checkpoint**: Div.1 E/F & IOI/WF level (`2600–2899`). Treat this as a topic index alongside heavy live contest practice.
