@@ -1,6 +1,6 @@
-# Python scripts
-scripts/
+# Python bytecode
 __pycache__/
+*.py[cod]
 
 # LaTeX / PDF generated files
 *.tex
